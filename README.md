@@ -146,6 +146,12 @@ nvim/
 
 - Languages: C/C++, Go, Python and Markdown. To add one, update the lists in
   `plugins/lsp.lua`.
+- **Notebooks:** After Mason installs `jupytext`, open an existing Python
+  notebook with `nvim example.ipynb`. Edit `# %%` code cells or
+  `# %% [markdown]` cells and save with `:w`. The plugin can overwrite a
+  same-named `example.py`; for paired notebooks, edit the `.py` and run
+  `:!jupytext --sync example.ipynb` instead. Use JupyterLab to create notebooks,
+  run cells and view outputs.
 - Formatting runs on save (CLI tools, LSP fallback); linting on open and save.
 - Diagnostics show as signs and underlines; `[d` / `]d` jump and show details.
 - `gO` shows an outline on the right: LSP symbols, or headings in Markdown and

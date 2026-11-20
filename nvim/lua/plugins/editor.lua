@@ -39,6 +39,13 @@ return {
 	-- Detect indentation from the file's contents
 	{ "NMAC427/guess-indent.nvim", event = { "BufReadPost", "BufNewFile" }, opts = {} },
 
+	{
+		"GCBallesteros/jupytext.nvim",
+		lazy = false, -- Register BufReadCmd before the first notebook is opened.
+		dependencies = { "mason-org/mason.nvim" },
+		opts = { style = "percent" },
+	},
+
 	-- Completion
 	{
 		"saghen/blink.cmp",

@@ -33,6 +33,7 @@ return {
 						"prettier",
 						"gofumpt",
 						"goimports",
+						"jupytext",
 						"markdownlint",
 						"ruff",
 					},
