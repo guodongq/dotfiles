@@ -8,6 +8,20 @@ local explorer_keys = {
 	R = "explorer_update",
 }
 
+local function project_picker(source)
+	return function() Snacks.picker[source]({ cwd = require("workspace").root() }) end
+end
+
+local function terminal()
+	local current = vim.b.snacks_terminal
+	local win = { position = "right" }
+	if current then
+		Snacks.terminal(current.cmd, { cwd = current.cwd, count = current.id, env = current.env, win = win })
+	else
+		Snacks.terminal(nil, { cwd = require("workspace").root(), win = win })
+	end
+end
+
 return {
 	-- Colorscheme
 	{
@@ -31,12 +45,16 @@ return {
 			},
 		},
 		keys = {
-			{ "<leader>e", function() Snacks.explorer() end, desc = "File explorer" },
-			{ "<leader>sf", function() Snacks.picker.files() end, desc = "Find files" },
-			{ "<leader>sg", function() Snacks.picker.grep() end, desc = "Search text" },
+			{
+				"<leader>e",
+				function() Snacks.explorer({ cwd = require("workspace").root() }) end,
+				desc = "File explorer",
+			},
+			{ "<leader>sf", project_picker("files"), desc = "Find project files" },
+			{ "<leader>sg", project_picker("grep"), desc = "Search project text" },
 			{
 				"<leader>sw",
-				function() Snacks.picker.grep_word() end,
+				project_picker("grep_word"),
 				mode = { "n", "x" },
 				desc = "Search selection or word",
 			},
@@ -48,9 +66,13 @@ return {
 				function() Snacks.picker.diagnostics({ filter = { cwd = false } }) end,
 				desc = "Search diagnostics",
 			},
+			{ "<leader>ss", function() Snacks.picker.lsp_workspace_symbols() end, desc = "Find workspace symbols" },
+			{ "<leader>gs", project_picker("git_status"), desc = "Git status and staging" },
+			{ "<leader>gd", project_picker("git_diff"), desc = "Git diff" },
+			{ "<leader>gl", project_picker("git_log_file"), desc = "Git file history" },
 			{ "<leader>bd", function() Snacks.bufdelete() end, desc = "Close buffer" },
-			{ "<c-/>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Toggle terminal" },
-			{ "<c-_>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Toggle terminal" }, -- <c-/> in most terminals
+			{ "<c-/>", terminal, mode = { "n", "t" }, desc = "Toggle project terminal" },
+			{ "<c-_>", terminal, mode = { "n", "t" }, desc = "Toggle project terminal" }, -- <c-/> in most terminals
 		},
 	},
 
@@ -62,7 +84,11 @@ return {
 			spec = {
 				{ "<leader>a", group = "AI", mode = { "n", "x" } },
 				{ "<leader>b", group = "Buffers" },
+				{ "<leader>d", group = "Debug" },
+				{ "<leader>g", group = "Git" },
+				{ "<leader>l", group = "LSP" },
 				{ "<leader>s", group = "Search", mode = { "n", "x" } },
+				{ "<leader>t", group = "Tasks" },
 			},
 		},
 	},

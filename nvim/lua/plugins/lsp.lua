@@ -1,20 +1,50 @@
 -- Language support: LSP, formatting and linting.
 
+local web_filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" }
+
 -- LSP servers, keyed by nvim-lspconfig name. Values are passed to vim.lsp.config().
 local servers = {
 	clangd = { cmd = { "clangd", "--background-index", "--clang-tidy" } },
 	copilot = {}, -- next edit suggestions, see ai.lua
+	eslint = { filetypes = web_filetypes, settings = { format = false } },
 	gopls = {
 		settings = {
 			gopls = {
 				staticcheck = true,
 				gofumpt = true,
+				usePlaceholders = true,
 			},
 		},
 	},
 	marksman = {}, -- Markdown links, outline and table of contents
-	pyright = {},
+	pyright = {
+		before_init = function(_, config)
+			local python = config.settings.python
+			python.pythonPath = python.pythonPath or require("workspace").python(config.root_dir)
+		end,
+	},
+	vtsls = { settings = { vtsls = { autoUseWorkspaceTsdk = true } } },
 }
+
+local function web_formatters(buf)
+	local biome = vim.fs.root(buf, { { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" } })
+	local prettier = biome and require("conform").get_formatter_info("prettier", buf).cwd
+	-- A closer Prettier config can override Biome at the root of a monorepo.
+	local formatter = biome and (not prettier or #biome >= #prettier) and "biome" or "prettier"
+	return { formatter, lsp_format = "never" }
+end
+
+local formatters_by_ft = {
+	c = { "clang_format" },
+	cpp = { "clang_format" },
+	go = { "goimports", "gofumpt" },
+	markdown = { "prettier" },
+	proto = { "buf" }, -- from Homebrew
+	python = { "ruff_format" },
+}
+for _, ft in ipairs(web_filetypes) do
+	formatters_by_ft[ft] = web_formatters
+end
 
 return {
 	-- LSP
@@ -29,7 +59,15 @@ return {
 				"WhoIsSethDaniel/mason-tool-installer.nvim",
 				opts = {
 					ensure_installed = {
+						"biome",
 						"clang-format",
+						{
+							"codelldb",
+							condition = function() return vim.fn.has("mac") == 0 and vim.fn.executable("lldb-dap") == 0 end,
+						},
+						"debugpy",
+						{ "delve", condition = function() return vim.fn.executable("dlv") == 0 end },
+						"js-debug-adapter",
 						"prettier",
 						"gofumpt",
 						"goimports",
@@ -41,16 +79,28 @@ return {
 			},
 		},
 		config = function()
-			-- Keep native LSP mappings; add only the conventional definition shortcut.
 			vim.api.nvim_create_autocmd("LspAttach", {
 				group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
 				callback = function(event)
 					local client = vim.lsp.get_client_by_id(event.data.client_id)
-					if client and client:supports_method("textDocument/definition", event.buf) then
-						vim.keymap.set("n", "gd", vim.lsp.buf.definition, {
-							buffer = event.buf,
-							desc = "LSP: Go to definition",
-						})
+					local buf = event.buf
+					if not client then
+						return
+					end
+					local function map(key, action, desc)
+						vim.keymap.set("n", key, action, { buffer = buf, desc = "LSP: " .. desc })
+					end
+					if client:supports_method("textDocument/definition", buf) then
+						map("gd", vim.lsp.buf.definition, "Go to definition")
+					end
+					if client:supports_method("textDocument/inlayHint", buf) then
+						map("<leader>li", function()
+							local filter = { bufnr = buf }
+							vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+						end, "Toggle inlay hints")
+					end
+					if client.name == "clangd" then
+						map("<leader>lh", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch source/header")
 					end
 				end,
 			})
@@ -76,14 +126,7 @@ return {
 		opts = {
 			default_format_opts = { lsp_format = "fallback" },
 			format_on_save = true,
-			formatters_by_ft = {
-				c = { "clang_format" },
-				cpp = { "clang_format" },
-				go = { "goimports", "gofumpt" },
-				markdown = { "prettier" },
-				proto = { "buf" }, -- from Homebrew
-				python = { "ruff_format" },
-			},
+			formatters_by_ft = formatters_by_ft,
 		},
 	},
 

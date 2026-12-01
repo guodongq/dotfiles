@@ -108,9 +108,11 @@ brew install neovim ripgrep fd tree-sitter-cli buf git-lfs gh node go
 
 `ripgrep` and `fd` power search, `tree-sitter-cli` (not `tree-sitter`, the
 library) builds parsers, `buf` formats Protobuf and `git-lfs` backs the LFS
-filter in `.gitconfig`. Node.js and Go run language tools; Mason installs the
-remaining language servers, formatters and linters, but not their runtimes or a
-C compiler. npm keeps its defaults, so nvm, fnm and Volta work;
+filter in `.gitconfig`. Node.js, Go and Python run language tools; Mason
+installs language servers, formatters, linters and debug adapters, but not
+their runtimes or a C compiler. Install CMake (`brew install cmake`) for CMake
+projects and use the package manager and dependencies specified by each
+project. npm keeps its defaults, so nvm, fnm and Volta work;
 `.zshrc.local.example` shows how to set a mirror or a global prefix.
 
 ## Desktop apps
@@ -137,46 +139,100 @@ nvim/
     ├── options.lua         editor options and WSL clipboard fallback
     ├── keymaps.lua         editor keymaps
     ├── autocmds.lua        yank highlight, cursor restore, terminals, outline
+    ├── workspace.lua       project folders and Python interpreters
+    ├── tasks/              project build/test and VS Code task definitions
     └── plugins/
-        ├── ui.lua          theme, explorer, pickers, indent guides, key hints
+        ├── ui.lua          theme, explorer, pickers, Git and key hints
         ├── editor.lua      Treesitter, pairs, icons, indentation, completion
         ├── lsp.lua         language servers, formatting, linting
+        ├── tasks.lua       task runner, output and quickfix
+        ├── debug.lua       debug adapters, launch configurations and panel
         └── ai.lua          Copilot suggestions and CLI
 ```
 
-- Languages: C/C++, Go, Python and Markdown. To add one, update the lists in
-  `plugins/lsp.lua`.
 - **Notebooks:** After Mason installs `jupytext`, open an existing Python
   notebook with `nvim example.ipynb`. Edit `# %%` code cells or
   `# %% [markdown]` cells and save with `:w`. The plugin can overwrite a
   same-named `example.py`; for paired notebooks, edit the `.py` and run
   `:!jupytext --sync example.ipynb` instead. Use JupyterLab to create notebooks,
   run cells and view outputs.
-- Formatting runs on save (CLI tools, LSP fallback); linting on open and save.
+- Formatting runs on save and via `<leader>f`. JS/TS uses the CLI formatter
+  only; other filetypes can fall back to LSP.
 - Diagnostics show as signs and underlines; `[d` / `]d` jump and show details.
 - `gO` shows an outline on the right: LSP symbols, or headings in Markdown and
   help. Other location lists open there too; `q` closes list windows.
 - Run `:LspCopilotSignIn` once; `:Sidekick cli select` picks another AI CLI.
-- `:Lazy sync` updates plugins; `:checkhealth` finds missing tools.
+- Restart Neovim to install newly declared plugins and Mason tools. Check
+  `:Mason`, `:checkhealth vim.lsp`, and `:ConformInfo` if tooling is missing.
+
+### Develop, test and debug
+
+| Language | Editing | Build and test | Debug |
+| --- | --- | --- | --- |
+| Go | `gopls`, `goimports` then `gofumpt` | `go build ./...` / `go test ./...` in the current module | Delve: package or package tests |
+| C/C++ | `clangd`, `clang-format` | CMake/CTest in `build/`, or `make` / `make test` | LLDB: choose the built executable |
+| Python | Pyright uses the project's `.venv/bin/python` when present; Ruff formats and lints | Pyright / `uv run --locked pytest` in uv projects, otherwise `python -m pytest` | debugpy: active file and project interpreter |
+| JS/TS/JSX/TSX | `vtsls` uses the project's TypeScript; ESLint runs in configured projects | The nearest package's scripts using its npm, pnpm, Yarn or Bun | js-debug: Node launch/attach or project browser launch |
+
+- **CMake:** With a new project, use `<leader>ta` → `CMake: configure Debug`
+  once to produce `build/compile_commands.json` (Makefiles or Ninja).
+  Then build before debugging. If the project uses presets or a different
+  build directory, use its own configure/build tasks; point `.clangd` at
+  the compilation database if clangd doesn't find it. Debugging prefers
+  `lldb-dap` from `PATH` or `xcrun --find lldb-dap` on macOS, with CodeLLDB
+  as the fallback when `lldb-dap` is unavailable.
+- **Python:** An activated environment is the fallback when the project has
+  no `.venv`. Use `:LspPyrightSetPythonPath /path/to/bin/python` to override
+  the interpreter for the current Pyright workspace. `pytest` must be a
+  project dependency.
+- **JavaScript/TypeScript:** Install the project dependencies before using
+  ESLint or a project-local formatter. Prettier is the default; a Biome
+  config selects Biome unless a closer Prettier config exists. The Node
+  debug configuration uses a locally installed `tsx` loader when available.
+  Otherwise it requires a Node version that can run the file directly;
+  for transpiled or browser apps use the project's source maps and launch
+  configuration. To attach, start Node with `--inspect=127.0.0.1:9229` and
+  choose `Node: attach (localhost:9229)`.
+- **Project tasks:** `<leader>ta` lists language defaults and project
+  `.vscode/tasks.json` entries. `<leader>tt` selects tests, and `<leader>tb`
+  selects build/type-check tasks. Use `<leader>tl` to see output (`o` on a
+  task) or stop a running task (`Enter` for actions). Failed default tasks
+  open quickfix for recognized file/line errors; use `:cnext` / `:cprev`.
+  `<leader>tr` reruns the most recent task in its original directory.
+- **Debug:** `F9` sets a breakpoint and `F5` starts or continues. The debug
+  panel shows scopes, watches, call stacks, breakpoints and a REPL. To
+  supply arguments, attach to another process, launch a browser, or build
+  before launch, use the project's `.vscode/launch.json` with a supported
+  adapter and optionally `preLaunchTask` from `.vscode/tasks.json`. Run
+  project tasks and tools only in workspaces you trust. On macOS, run
+  native debugging from an interactive terminal so macOS can request
+  Developer Tools access if needed. Use `:DapShowLog` to inspect failures.
 
 | Key | Action |
 | --- | --- |
 | `<Space>` | Leader; pause to see available keys |
-| `<leader>sf` / `<leader>sg` | Find files / search text |
+| `<leader>sf` / `<leader>sg` | Find files / search text in the project |
 | `<leader>sw` | Search selection or current word |
 | `<leader>sb` / `<leader>bd` | Find / close a buffer |
-| `<leader>sd` | Diagnostics |
+| `<leader>sd` / `<leader>ss` | Diagnostics / workspace symbols |
 | `<leader>sh` / `<leader>sk` | Search help / keymaps |
 | `<leader>e` | File explorer |
 | `<leader>f` | Format |
 | `H` / `L` | Previous / next buffer |
 | `<C-h/j/k/l>` | Focus left / lower / upper / right window |
 | `jk` (insert mode) | Leave insert mode |
-| `<C-/>` | Toggle terminal |
+| `<C-/>` | Toggle project terminal |
 | `<Esc><Esc>` (terminal mode) | Leave terminal mode |
 | `<leader>ac` / `<leader>ap` | Copilot CLI / AI prompt with context |
 | `gd` / `K` | Go to definition / hover |
 | `grn` / `gra` / `grr` / `gO` | Rename / code action / references / outline |
+| `<leader>li` / `<leader>lh` | Inlay hints / switch C/C++ header/source |
+| `<leader>gs` / `<leader>gd` / `<leader>gl` | Git status and staging / diff / file history |
+| `<leader>tb` / `<leader>tt` / `<leader>tr` | Build or type-check / test / rerun task |
+| `<leader>ta` / `<leader>tl` | Task picker / task list and output |
+| `F5` or `<leader>dc` / `F9` or `<leader>db` | Continue or launch / toggle breakpoint |
+| `F10` or `<leader>dn` / `F11` or `<leader>di` / `<leader>do` | Step over / into / out |
+| `<leader>du` / `<leader>dx` | Toggle debug panel / stop debugging |
 | `q` (quickfix or location list) | Close the list |
 
 **Completion** (blink.cmp): `<CR>` accepts the selected item and `<C-n>` /
