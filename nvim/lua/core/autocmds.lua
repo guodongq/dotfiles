@@ -1,5 +1,9 @@
 local group = vim.api.nvim_create_augroup("dotfiles", { clear = true })
 
+-- Enable Neovim 0.12's built-in optional packages (:Undotree, :DiffTool).
+pcall(vim.cmd.packadd, "nvim.undotree")
+pcall(vim.cmd.packadd, "nvim.difftool")
+
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight yanked text",
 	group = group,
@@ -14,7 +18,6 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 		if buf ~= vim.api.nvim_get_current_buf() or vim.bo[buf].buftype ~= "" then
 			return
 		end
-		-- Commit and rebase messages reuse the same file; always start at the top.
 		if vim.list_contains({ "gitcommit", "gitrebase" }, vim.bo[buf].filetype) then
 			return
 		end
@@ -35,6 +38,38 @@ vim.api.nvim_create_autocmd("TermOpen", {
 	end,
 })
 
+vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+	desc = "Reload buffers changed outside Neovim (AI CLI, Git, terminal)",
+	group = group,
+	callback = function()
+		if vim.fn.getcmdwintype() == "" then
+			vim.cmd.checktime()
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "BufWinEnter", "BufFilePost" }, {
+	desc = "Show relative file path in winbar for file windows only",
+	group = group,
+	callback = function(event)
+		local is_file = vim.bo[event.buf].buftype == "" and vim.api.nvim_buf_get_name(event.buf) ~= ""
+		for _, win in ipairs(vim.fn.win_findbuf(event.buf)) do
+			local is_float = vim.api.nvim_win_get_config(win).relative ~= ""
+			vim.wo[win].winbar = (is_file and not is_float) and " %f %m%r" or ""
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	desc = "Close read-only helper windows with q",
+	group = group,
+	pattern = { "checkhealth", "help", "man", "nvim-undotree" },
+	callback = function(event)
+		vim.bo[event.buf].buflisted = false
+		vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf, silent = true, desc = "Close window" })
+	end,
+})
+
 vim.api.nvim_create_autocmd("FileType", {
 	desc = "Show location lists, like the gO outline, on the right; q closes list windows",
 	group = group,
@@ -42,7 +77,6 @@ vim.api.nvim_create_autocmd("FileType", {
 	callback = function(event)
 		vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf, desc = "Close list" })
 		local win = vim.api.nvim_get_current_win()
-		-- FileType fires again whenever the list refreshes; move each window once, keeping manual resizes.
 		if vim.fn.win_gettype(win) == "loclist" and not vim.w[win].sidebar then
 			vim.w[win].sidebar = true
 			vim.cmd.wincmd("L")

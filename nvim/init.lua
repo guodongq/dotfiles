@@ -1,4 +1,4 @@
-require("options")
+require("core.options")
 
 -- Bootstrap lazy.nvim, then load every plugin spec in lua/plugins/*.lua.
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -10,7 +10,10 @@ if not vim.uv.fs_stat(lazypath) then
 	end
 end
 vim.opt.rtp:prepend(lazypath)
-require("lazy").setup("plugins", { rocks = { enabled = false } }) -- no plugin needs luarocks
+require("lazy").setup("plugins", {
+	rocks = { enabled = false }, -- no plugin needs luarocks
+	change_detection = { notify = false },
+})
 
-require("autocmds")
-require("keymaps")
+require("core.autocmds")
+require("core.keymaps")

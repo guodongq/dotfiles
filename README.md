@@ -134,71 +134,80 @@ parsers install themselves on first use.
 
 ```text
 nvim/
-├── init.lua                load order and lazy.nvim bootstrap
+├── init.lua                    load order and lazy.nvim bootstrap
 └── lua/
-    ├── options.lua         editor options and WSL clipboard fallback
-    ├── keymaps.lua         editor keymaps
-    ├── autocmds.lua        yank highlight, cursor restore, terminals, outline
-    ├── workspace.lua       project folders and Python interpreters
-    ├── tasks/              project build/test and VS Code task definitions
+    ├── core/
+    │   ├── options.lua         editor options, diagnostics and WSL clipboard
+    │   ├── keymaps.lua         editor, window, buffer and native tool keymaps
+    │   └── autocmds.lua        auto-reload, native Undotree/DiffTool, outline
+    ├── languages.lua           single source of truth: LSP, formatters, tools
     └── plugins/
-        ├── ui.lua          theme, explorer, pickers, Git and key hints
-        ├── editor.lua      Treesitter, pairs, icons, indentation, completion
-        ├── lsp.lua         language servers, formatting, linting
-        ├── tasks.lua       task runner, output and quickfix
-        ├── debug.lua       debug adapters, launch configurations and panel
-        └── ai.lua          Copilot suggestions and CLI
+        ├── workbench.lua       Dracula, Snacks (explorer/pickers/Git/toggles), sessions, which-key
+        ├── coding.lua          Treesitter, mini.nvim, flash, grug-far, blink.cmp
+        ├── lsp.lua             LSP navigation (Snacks) and conform.nvim
+        ├── runtime.lua         project tasks (overseer) and debugging (nvim-dap)
+        └── ai.lua              Copilot suggestions and CLI
 ```
 
-- **Notebooks:** After Mason installs `jupytext`, open an existing Python
-  notebook with `nvim example.ipynb`. Edit `# %%` code cells or
-  `# %% [markdown]` cells and save with `:w`. The plugin can overwrite a
-  same-named `example.py`; for paired notebooks, edit the `.py` and run
-  `:!jupytext --sync example.ipynb` instead. Use JupyterLab to create notebooks,
-  run cells and view outputs.
-- Formatting runs on save and via `<leader>f`. JS/TS uses the CLI formatter
-  only; other filetypes can fall back to LSP.
-- Diagnostics show as signs and underlines; `[d` / `]d` jump and show details.
-- `gO` shows an outline on the right: LSP symbols, or headings in Markdown and
-  help. Other location lists open there too; `q` closes list windows.
+- **Projects & sessions:** Start Neovim in the project root (`cd project && nvim`),
+  like opening a folder in an IDE. Pickers, the explorer, terminal, Lazygit,
+  tasks, debug configurations and `.vscode/*.json` all use Neovim's working
+  directory. Sessions save automatically per directory; `<leader>fp` switches
+  projects and restores their session, and `<leader>fs` restores the current one.
+- **Formatting:** Runs on save and via `<leader>cf` (`<leader>uf` toggles
+  autoformat on save). Web/JSON use Prettier, or Biome when the project has a
+  `biome.json`; Python runs Ruff import sorting and formatting; unlisted
+  filetypes fall back to LSP.
+- **Diagnostics & hints:** Inline virtual text + underlines; `[d` / `]d` jump
+  with float details, `<leader>cd` opens workspace diagnostics, `<leader>ud`
+  toggles diagnostics, and `<leader>uh` toggles LSP inlay hints.
+- **Outline & built-ins:** `gO` opens the right-hand outline sidebar (`q` closes
+  list and helper windows). Neovim 0.12's built-in `:Undotree` (`<leader>uu`),
+  `:DiffTool`, `an`/`in` Treesitter selection and `gc` commenting are enabled.
+- Buffers automatically reload when external tools (Copilot CLI, Git, terminal)
+  modify files on disk.
 - Run `:LspCopilotSignIn` once; `:Sidekick cli select` picks another AI CLI.
 - Restart Neovim to install newly declared plugins and Mason tools. Check
   `:Mason`, `:checkhealth vim.lsp`, and `:ConformInfo` if tooling is missing.
+- **Other languages:** Edit `nvim/lua/languages.lua` (`servers`, `formatters`,
+  `tools`). Java is pre-wired as a commented `jdtls` entry (needs a JDK).
 
 ### Develop, test and debug
 
 | Language | Editing | Build and test | Debug |
 | --- | --- | --- | --- |
-| Go | `gopls`, `goimports` then `gofumpt` | `go build ./...` / `go test ./...` in the current module | Delve: package or package tests |
-| C/C++ | `clangd`, `clang-format` | CMake/CTest in `build/`, or `make` / `make test` | LLDB: choose the built executable |
-| Python | Pyright uses the project's `.venv/bin/python` when present; Ruff formats and lints | Pyright / `uv run --locked pytest` in uv projects, otherwise `python -m pytest` | debugpy: active file and project interpreter |
-| JS/TS/JSX/TSX | `vtsls` uses the project's TypeScript; ESLint runs in configured projects | The nearest package's scripts using its npm, pnpm, Yarn or Bun | js-debug: Node launch/attach or project browser launch |
+| Go | `gopls` (staticcheck, inlay hints), `goimports` + `gofumpt` | `go build ./...` / `go test -fullpath ./...` | Delve: package, package tests, or nearest `Test*` under cursor |
+| C/C++ | `clangd` (clang-tidy), `clang-format` | CMake/CTest in `build/`, or Makefile targets via `<leader>ta` | CodeLLDB: compiled executable |
+| Python | `pyright` (`.venv`/`venv` discovery) + `ruff` LSP; Ruff sorts imports & formats | `uv run --locked pytest`, or `python -m pytest` (uses `.venv` when present) | debugpy: active file or `pytest` on active file |
+| JS/TS/JSX/TSX | `vtsls` (workspace TypeScript, inlay hints) + `eslint` | `package.json` scripts via npm, pnpm, Yarn or Bun, picked by lockfile | js-debug: Node launch (`tsx` when installed), attach (`9229`), or browser via `launch.json` |
+| Markdown / JSON / YAML | `marksman` (links, heading rename, outline), `prettier` / `biome` | Word-boundary soft wrap and visual-line `j`/`k` navigation | — |
 
 - **CMake:** With a new project, use `<leader>ta` → `CMake: configure Debug`
   once to produce `build/compile_commands.json` (Makefiles or Ninja).
   Then build before debugging. If the project uses presets or a different
   build directory, use its own configure/build tasks; point `.clangd` at
-  the compilation database if clangd doesn't find it. Debugging prefers
-  `lldb-dap` from `PATH` or `xcrun --find lldb-dap` on macOS, with CodeLLDB
-  as the fallback when `lldb-dap` is unavailable.
+  the compilation database if clangd doesn't find it. Debugging uses
+  CodeLLDB (installed by Mason) and prompts for the executable, starting in
+  `build/`.
 - **Python:** An activated environment is the fallback when the project has
   no `.venv`. Use `:LspPyrightSetPythonPath /path/to/bin/python` to override
   the interpreter for the current Pyright workspace. `pytest` must be a
   project dependency.
 - **JavaScript/TypeScript:** Install the project dependencies before using
-  ESLint or a project-local formatter. Prettier is the default; a Biome
-  config selects Biome unless a closer Prettier config exists. The Node
+  ESLint or a project-local formatter. Prettier is the default; a
+  `biome.json` in the project selects Biome. The Node
   debug configuration uses a locally installed `tsx` loader when available.
   Otherwise it requires a Node version that can run the file directly;
   for transpiled or browser apps use the project's source maps and launch
   configuration. To attach, start Node with `--inspect=127.0.0.1:9229` and
   choose `Node: attach (localhost:9229)`.
-- **Project tasks:** `<leader>ta` lists language defaults and project
+- **Project tasks:** `<leader>ta` lists language defaults, Makefile targets and
   `.vscode/tasks.json` entries. `<leader>tt` selects tests, and `<leader>tb`
-  selects build/type-check tasks. Use `<leader>tl` to see output (`o` on a
-  task) or stop a running task (`Enter` for actions). Failed default tasks
-  open quickfix for recognized file/line errors; use `:cnext` / `:cprev`.
-  `<leader>tr` reruns the most recent task in its original directory.
+  selects build/type-check tasks; a `.vscode/tasks.json` task joins them with
+  `"group": "test"` or `"build"`. Use `<leader>tl` to see output (`o` on a task)
+  or stop a running task (`Enter` for actions). Failed default tasks open
+  quickfix for recognized file/line errors; use `:cnext` / `:cprev`.
+  `<leader>tr` reruns the most recent task.
 - **Debug:** `F9` sets a breakpoint and `F5` starts or continues. The debug
   panel shows scopes, watches, call stacks, breakpoints and a REPL. To
   supply arguments, attach to another process, launch a browser, or build
@@ -211,29 +220,37 @@ nvim/
 | Key | Action |
 | --- | --- |
 | `<Space>` | Leader; pause to see available keys |
-| `<leader>sf` / `<leader>sg` | Find files / search text in the project |
-| `<leader>sw` | Search selection or current word |
-| `<leader>sb` / `<leader>bd` | Find / close a buffer |
-| `<leader>sd` / `<leader>ss` | Diagnostics / workspace symbols |
-| `<leader>sh` / `<leader>sk` | Search help / keymaps |
-| `<leader>e` | File explorer |
-| `<leader>f` | Format |
-| `H` / `L` | Previous / next buffer |
-| `<C-h/j/k/l>` | Focus left / lower / upper / right window |
+| `<leader><space>` / `<leader>/` / `<leader>,` | Find files / search text / switch buffer |
+| `<leader>e` / `<leader>bd` | File explorer / close buffer |
+| `<leader>fp` / `<leader>fr` / `<leader>fw` | Switch project (with session) / recent files / search word |
+| `<leader>f/` / `<leader>fs` / `<leader>fS` / `<leader>fR` | Search current buffer / restore session / select session / resume last picker |
+| `<leader>fh` / `<leader>fk` | Search help / search keymaps |
+| `<leader>sr` | Multi-file search and replace (`grug-far`) |
+| `s` / `S` | Flash jump anywhere / Treesitter select |
+| `gsa` / `gsd` / `gsr` | Add / delete / replace surrounding (`mini.surround`) |
+| `[b` / `]b` | Previous / next buffer |
+| `<C-h/j/k/l>` | Focus windows |
 | `jk` (insert mode) | Leave insert mode |
-| `<C-/>` | Toggle project terminal |
+| `<C-/>` | Toggle terminal |
 | `<Esc><Esc>` (terminal mode) | Leave terminal mode |
 | `<leader>ac` / `<leader>ap` | Copilot CLI / AI prompt with context |
-| `gd` / `K` | Go to definition / hover |
-| `grn` / `gra` / `grr` / `gO` | Rename / code action / references / outline |
-| `<leader>li` / `<leader>lh` | Inlay hints / switch C/C++ header/source |
-| `<leader>gs` / `<leader>gd` / `<leader>gl` | Git status and staging / diff / file history |
-| `<leader>tb` / `<leader>tt` / `<leader>tr` | Build or type-check / test / rerun task |
-| `<leader>ta` / `<leader>tl` | Task picker / task list and output |
-| `F5` or `<leader>dc` / `F9` or `<leader>db` | Continue or launch / toggle breakpoint |
+| `gd` / `grr` / `gri` / `grt` / `K` | Definition / references / implementations / type def / hover |
+| `<leader>ci` / `<leader>co` | Incoming / outgoing call hierarchy |
+| `<leader>ca` / `<leader>cr` / `<leader>cR` / `<leader>cf` | Code action / rename symbol / rename file / format |
+| `<leader>cs` / `<leader>cS` / `<leader>cd` | Document symbols / workspace symbols / diagnostics |
+| `gO` / `<leader>ch` | Outline sidebar / switch C/C++ header |
+| `]]` / `[[` | Next / previous symbol reference |
+| `<leader>gg` / `<leader>gS` / `<leader>gd` | Lazygit / Git status picker / toggle inline diff overlay |
+| `<leader>gl` / `<leader>gb` / `<leader>go` | File history / blame line / open in Git browser |
+| `[h` / `]h` | Previous / next Git hunk |
+| `<leader>tb` / `<leader>tt` / `<leader>tf` / `<leader>tn` | Build / project tests / current file tests / nearest test |
+| `<leader>tr` / `<leader>ta` / `<leader>tl` | Rerun task / task picker / task list and output |
+| `F5` or `<leader>dc` / `F9` or `<leader>db` / `<leader>dB` | Continue or launch / breakpoint / conditional breakpoint |
 | `F10` or `<leader>dn` / `F11` or `<leader>di` / `<leader>do` | Step over / into / out |
-| `<leader>du` / `<leader>dx` | Toggle debug panel / stop debugging |
-| `q` (quickfix or location list) | Close the list |
+| `<leader>dh` / `<leader>du` / `<leader>dx` | Hover inspect variable / toggle debug panel / stop debugging |
+| `<leader>uf` / `<leader>uh` / `<leader>ud` / `<leader>uw` | Toggle autoformat / inlay hints / diagnostics / wrap |
+| `<leader>uu` / `<leader>un` | Built-in undo tree (`:Undotree`) / notification history |
+| `q` (lists and helper windows) | Close window |
 
 **Completion** (blink.cmp): `<CR>` accepts the selected item and `<C-n>` /
 `<C-p>` move through items; command-line keys stay at Blink's defaults.

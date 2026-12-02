@@ -435,11 +435,15 @@ class DotfilesTests(unittest.TestCase):
 
     def test_nvim_lsp_servers_start_with_completion_capabilities(self):
         result = self.run_nvim(
-            "nvim_lsp.lua", "lazy.nvim", "blink.cmp", "nvim-lspconfig", "conform.nvim"
+            "nvim_lsp.lua",
+            "lazy.nvim",
+            "blink.cmp",
+            "nvim-lspconfig",
+            "conform.nvim",
         )
         self.assertIn("LSP checks passed", result.stdout)
 
-    def test_nvim_project_tasks_use_package_cwd_and_publish_quickfix(self):
+    def test_nvim_project_tasks_run_in_cwd_and_publish_quickfix(self):
         self.stub_command(
             "pnpm",
             'test "$1" = run && test "$2" = test || exit 2\n'
