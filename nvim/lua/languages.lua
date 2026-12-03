@@ -6,7 +6,7 @@ local M = {}
 local web_filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" }
 local web_formatter = { "biome", "prettier", stop_after_first = true }
 
-function M.python_path(root)
+local function python_path(root)
 	local candidates = {
 		root and (root .. "/.venv/bin/python") or "",
 		root and (root .. "/venv/bin/python") or "",
@@ -50,13 +50,13 @@ M.servers = {
 			},
 		},
 	},
-	-- jdtls = {}, -- Java: uncomment after installing a JDK (and add "java-debug-adapter" to tools)
+	-- jdtls = {}, -- Java: uncomment after installing a JDK
 	marksman = {},
 	pyright = {
 		before_init = function(_, config)
 			config.settings = config.settings or {}
 			config.settings.python = config.settings.python or {}
-			config.settings.python.pythonPath = config.settings.python.pythonPath or M.python_path(config.root_dir)
+			config.settings.python.pythonPath = config.settings.python.pythonPath or python_path(config.root_dir)
 		end,
 	},
 	ruff = {}, -- Live Python lint diagnostics and code actions
@@ -87,16 +87,12 @@ M.formatters = {
 	yaml = { "prettier" },
 }
 
--- Non-LSP Mason packages (formatters and debug adapters). Servers install from M.servers.
+-- Non-LSP Mason packages (formatters). Servers install from M.servers.
 M.tools = {
 	"biome",
 	"clang-format",
-	"codelldb",
-	"debugpy",
-	"delve",
 	"gofumpt",
 	"goimports",
-	"js-debug-adapter",
 	"prettier",
 }
 

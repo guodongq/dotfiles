@@ -12,7 +12,7 @@ local function pick(method, fallback)
 end
 
 return {
-	-- LSP (lazy-loaded on first file so empty/dashboard startup stays instant)
+	-- LSP (lazy-loaded on first file so empty startup stays instant)
 	{
 		"neovim/nvim-lspconfig",
 		event = { "BufReadPre", "BufNewFile" },

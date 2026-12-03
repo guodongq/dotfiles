@@ -442,17 +442,3 @@ class DotfilesTests(unittest.TestCase):
             "conform.nvim",
         )
         self.assertIn("LSP checks passed", result.stdout)
-
-    def test_nvim_project_tasks_run_in_cwd_and_publish_quickfix(self):
-        self.stub_command(
-            "pnpm",
-            'test "$1" = run && test "$2" = test || exit 2\n'
-            "echo run >> test-runs\n"
-            "printf 'src/index.ts(1,7): error TS2322: %s\\n' "
-            f"'Type mismatch: {'detail ' * 25}end of diagnostic'\n"
-            "exit 1\n",
-        )
-        self.run_nvim("nvim_tasks.lua", "overseer.nvim")
-
-    def test_nvim_debug_uses_project_launch_configuration(self):
-        self.run_nvim("nvim_debug.lua", "nvim-dap", "overseer.nvim")

@@ -32,7 +32,7 @@ end
 if mode == "custom" then
 	vim.g.clipboard = "osc52"
 end
-dofile(root .. "/nvim/lua/core/options.lua")
+dofile(root .. "/nvim/lua/options.lua")
 vim.fn.has, vim.fn.executable = has, executable
 
 if mode == "command" then

@@ -13,7 +13,7 @@ local function spec(file, name, dir)
 	error(name .. " configuration missing")
 end
 
-local blink = spec("coding.lua", "saghen/blink.cmp", assert(arg[3], "installed blink.cmp path required"))
+local blink = spec("editor.lua", "saghen/blink.cmp", assert(arg[3], "installed blink.cmp path required"))
 -- Use the Lua matcher so the test never downloads native binaries.
 blink.opts = vim.tbl_deep_extend("force", blink.opts, {
 	fuzzy = { implementation = "lua", prebuilt_binaries = { download = false } },

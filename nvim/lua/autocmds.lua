@@ -1,8 +1,7 @@
 local group = vim.api.nvim_create_augroup("dotfiles", { clear = true })
 
--- Enable Neovim 0.12's built-in optional packages (:Undotree, :DiffTool).
+-- Enable Neovim 0.12's built-in :Undotree package.
 pcall(vim.cmd.packadd, "nvim.undotree")
-pcall(vim.cmd.packadd, "nvim.difftool")
 
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight yanked text",

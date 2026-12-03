@@ -1,4 +1,4 @@
--- Coding ergonomics: syntax, textobjects, surround, flash motion, search/replace and completion.
+-- Editor: syntax, textobjects, surround, search/replace and completion.
 return {
 	-- Treesitter: highlighting, code-block injections and folds (Nvim 0.12 provides an/in selection).
 	{
@@ -32,7 +32,7 @@ return {
 		},
 		config = function()
 			require("mini.ai").setup({ n_lines = 500 })
-			-- Use gs* prefix so s / S stay conflict-free for flash.nvim.
+			-- Use gs* prefix so Vim's native s stays instant without timeout delay.
 			require("mini.surround").setup({
 				mappings = {
 					add = "gsa",
@@ -50,18 +50,6 @@ return {
 			require("mini.diff").setup()
 			require("mini.statusline").setup()
 		end,
-	},
-
-	-- 2-key jump anywhere on screen and Treesitter node selection
-	{
-		"folke/flash.nvim",
-		event = "VeryLazy",
-		opts = {},
-		keys = {
-			{ "s", function() require("flash").jump() end, mode = { "n", "x", "o" }, desc = "Flash jump" },
-			{ "S", function() require("flash").treesitter() end, mode = { "n", "x", "o" }, desc = "Flash Treesitter" },
-			{ "r", function() require("flash").remote() end, mode = "o", desc = "Remote Flash" },
-		},
 	},
 
 	-- Multi-file search and replace (like VS Code Cmd+Shift+H)

@@ -4,7 +4,7 @@ local blink_path = assert(arg[3], "installed blink.cmp path required")
 local event = assert(arg[4], "load event required")
 
 local spec
-for _, plugin in ipairs(dofile(root .. "/nvim/lua/plugins/coding.lua")) do
+for _, plugin in ipairs(dofile(root .. "/nvim/lua/plugins/editor.lua")) do
 	if plugin[1] == "saghen/blink.cmp" then
 		spec = plugin
 		break

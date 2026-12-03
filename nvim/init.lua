@@ -1,4 +1,4 @@
-require("core.options")
+require("options")
 
 -- Bootstrap lazy.nvim, then load every plugin spec in lua/plugins/*.lua.
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -13,7 +13,12 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup("plugins", {
 	rocks = { enabled = false }, -- no plugin needs luarocks
 	change_detection = { notify = false },
+	performance = {
+		rtp = {
+			disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+		},
+	},
 })
 
-require("core.autocmds")
-require("core.keymaps")
+require("autocmds")
+require("keymaps")

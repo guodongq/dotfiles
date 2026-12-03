@@ -1,6 +1,6 @@
 -- Location lists, such as the gO outline, open as a right sidebar; q closes list windows.
 local root = assert(arg[1], "repository root required")
-dofile(root .. "/nvim/lua/core/autocmds.lua")
+dofile(root .. "/nvim/lua/autocmds.lua")
 vim.o.columns, vim.o.lines = 120, 30
 
 local source = vim.api.nvim_get_current_win()

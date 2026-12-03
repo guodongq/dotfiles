@@ -3,7 +3,7 @@ local snacks_path = assert(arg[2], "installed Snacks path required")
 vim.opt.runtimepath:prepend(snacks_path)
 
 local options
-for _, spec in ipairs(dofile(root .. "/nvim/lua/plugins/workbench.lua")) do
+for _, spec in ipairs(dofile(root .. "/nvim/lua/plugins/ui.lua")) do
 	if spec[1] == "folke/snacks.nvim" then
 		options = spec.opts
 		break

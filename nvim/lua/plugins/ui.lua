@@ -1,4 +1,4 @@
--- Workbench: modern theme, Snacks (explorer, pickers, terminal, Git, toggles), sessions and key hints.
+-- UI: theme, Snacks (explorer, pickers, terminal, Git, toggles), sessions and key hints.
 -- A project is Neovim's working directory: start nvim in the project root, or switch via <leader>fp.
 
 -- NERDTree-style explorer keys (Snacks defaults: o opens externally, u refreshes).
@@ -20,30 +20,13 @@ return {
 		config = function() vim.cmd.colorscheme("dracula") end,
 	},
 
-	-- Unified Swiss Army Knife workbench
+	-- Explorer, pickers, terminal, Git, notifications and toggles
 	{
 		"folke/snacks.nvim",
 		priority = 1000,
 		lazy = false,
 		opts = {
 			bigfile = { enabled = true },
-			dashboard = {
-				enabled = true,
-				sections = {
-					{ section = "header" },
-					{ section = "keys", gap = 1, padding = 1 },
-					{ icon = " ", title = "Projects", section = "projects", indent = 2, padding = 1 },
-					{
-						icon = " ",
-						title = "Recent Files",
-						section = "recent_files",
-						cwd = true,
-						indent = 2,
-						padding = 1,
-					},
-					{ section = "startup" },
-				},
-			},
 			explorer = { enabled = true },
 			indent = { enabled = true },
 			input = { enabled = true },
@@ -83,8 +66,6 @@ return {
 			{ "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Previous reference" },
 
 			-- Find & project
-			{ "<leader>ff", function() Snacks.picker.files() end, desc = "Find files" },
-			{ "<leader>fg", function() Snacks.picker.grep() end, desc = "Search text" },
 			{ "<leader>f/", function() Snacks.picker.lines() end, desc = "Search current buffer" },
 			{
 				"<leader>fw",
@@ -95,8 +76,6 @@ return {
 			{ "<leader>fr", function() Snacks.picker.recent({ filter = { cwd = true } }) end, desc = "Recent files" },
 			{ "<leader>fp", function() Snacks.picker.projects() end, desc = "Switch project" },
 			{ "<leader>fh", function() Snacks.picker.help() end, desc = "Search help" },
-			{ "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Search keymaps" },
-			{ "<leader>fR", function() Snacks.picker.resume() end, desc = "Resume last picker" },
 
 			-- Code & diagnostics
 			{ "<leader>cs", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols" },
@@ -109,7 +88,6 @@ return {
 			{ "<leader>gS", function() Snacks.picker.git_status() end, desc = "Git status" },
 			{ "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
 			{ "<leader>gl", function() Snacks.picker.git_log_file() end, desc = "Git file history" },
-			{ "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "x" }, desc = "Open in Git browser" },
 
 			-- UI & notifications
 			{ "<leader>un", function() Snacks.notifier.show_history() end, desc = "Notification history" },
@@ -123,7 +101,6 @@ return {
 		opts = {},
 		keys = {
 			{ "<leader>fs", function() require("persistence").load() end, desc = "Restore project session" },
-			{ "<leader>fS", function() require("persistence").select() end, desc = "Select session" },
 		},
 	},
 
@@ -136,11 +113,9 @@ return {
 				{ "<leader>a", group = "AI", mode = { "n", "x" } },
 				{ "<leader>b", group = "Buffers" },
 				{ "<leader>c", group = "Code", mode = { "n", "x" } },
-				{ "<leader>d", group = "Debug" },
 				{ "<leader>f", group = "Find & Project", mode = { "n", "x" } },
 				{ "<leader>g", group = "Git", mode = { "n", "x" } },
 				{ "<leader>s", group = "Search & Replace", mode = { "n", "x" } },
-				{ "<leader>t", group = "Tasks" },
 				{ "<leader>u", group = "UI & Toggles" },
 			},
 		},
