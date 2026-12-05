@@ -1,72 +1,50 @@
 # Dotfiles
 
-macOS 个人配置（zsh、Git、tmux、Neovim 0.12+），使用 [chezmoi](https://www.chezmoi.io/) 管理。
+macOS 个人配置（zsh、Git、tmux、Neovim 0.12+），使用 [Dotbot](https://github.com/anishathalye/dotbot) 管理。
 
 ## 新机安装
 
-```sh
-brew install chezmoi
-chezmoi init --apply https://github.com/guodongq/dotfiles.git
-```
-
-如果把仓库放在 `~/.dotfiles`（而非默认的 `~/.local/share/chezmoi`），在 `~/.config/chezmoi/chezmoi.toml` 中指定源目录后执行 `chezmoi apply`：
-
-```toml
-sourceDir = "/Users/<your-username>/.dotfiles"
-```
-
-常用 CLI 工具（可选）：
+先安装 [Homebrew](https://brew.sh/)，然后执行：
 
 ```sh
-brew install neovim tmux ripgrep fd tree-sitter-cli buf git-lfs node go
+brew install dotbot neovim tmux git-lfs ripgrep fd tree-sitter-cli buf lazygit lua-language-server node go
+git clone https://github.com/guodongq/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && ./install
 ```
 
-## 常用维护命令
+安装会创建软链接，并按需安装 Oh My Zsh 及其插件。已有的同名文件或链接不会被覆盖；如有冲突，先备份再重试。
+首次打开 Neovim 文件时会自动安装插件、语言服务和格式化工具；等待完成后重启 Neovim。
 
-| 命令 | 用途 |
-| --- | --- |
-| `chezmoi diff` | 预览源目录与 `~/` 的差异（应用前先看） |
-| `chezmoi apply` | 应用所有配置到 `~/`（`-v` 显示详情） |
-| `chezmoi status` | 查看待同步或本地已改动的文件 |
-| `chezmoi edit ~/.zshrc` | 编辑源文件（加 `--apply` 保存后立即生效） |
-| `chezmoi re-add` | 直接改了 `~/` 下的文件后，反向同步回源目录 |
-| `chezmoi add ~/.foo` | 将新文件加入 chezmoi 管理 |
-| `chezmoi forget ~/.foo` | 取消管理某个文件（不删本地文件） |
-| `chezmoi cd` | 进入源目录，方便执行 `git status` / `commit` / `push` |
-| `chezmoi update` | 拉取远程最新提交（`git pull`）并自动 `apply` |
-| `chezmoi managed` | 查看所有受管理的目标文件 |
+## 日常维护
 
-### 典型更新流程
+仓库根目录对应 `~/`，例如 `.config/nvim` 对应 `~/.config/nvim`。软链接指向同一份文件，直接编辑任意一边即可。
 
 ```sh
-# 方式 1：编辑源文件并立即生效（推荐）
-chezmoi edit --apply ~/.zshrc
-
-# 方式 2：直接改了 ~/.zshrc 后同步回仓库
-chezmoi re-add ~/.zshrc
-
-# 提交推送
-chezmoi cd
-git status && git add -A && git commit -m "Update zshrc" && git push
+cd ~/.dotfiles
+./install             # 安装或补齐软链接
+./install --dry-run   # 预览安装操作
+git status            # 查看变更
+git diff              # 查看具体修改
+git add -A            # 暂存变更
+git diff --cached     # 检查待提交内容
+git commit -m "Update zsh"
+git push
+git pull && ./install # 提交本地修改后拉取并应用更新
 ```
 
-## 目录与命名说明
+新增配置时，按 `~/` 中的路径放进仓库，在 `install.conf.yaml` 的 `link` 中添加映射，再运行 `./install`。取消管理时，删除映射并手动删除对应的软链接。
 
-`.chezmoiroot` 将 `home/` 设为源根目录，只用到两条规则：
+## 本机独立配置
 
-- `dot_` → `.`（如 `home/dot_zshrc` → `~/.zshrc`，`home/dot_config/nvim` → `~/.config/nvim`）
-- `run_once_` → 首次 `apply` 执行一次（`run_once_install-omz.sh` 安装 Oh My Zsh 及 3 个插件）
+`~/.zshrc.local` 和 `~/.gitconfig.local` 会自动加载，但不由 Dotbot 管理，也不要提交密钥或凭据。
+例如设置本机 Git 身份：
 
-## 本机独立配置（按需自建，不入库）
+```sh
+git config --file ~/.gitconfig.local user.name "Your Name"
+git config --file ~/.gitconfig.local user.email "you@example.com"
+```
 
-- **Shell (`~/.zshrc.local`)**：本机 PATH、代理、token、私有别名（`.zshrc` 末尾自动加载）。
-- **Git (`~/.gitconfig.local`)**：设置身份信息（`.gitconfig` 自动 `[include]`）：
-  ```sh
-  git config --file ~/.gitconfig.local user.name "Your Name"
-  git config --file ~/.gitconfig.local user.email "you@example.com"
-  ```
-
-## 常用快捷键速查
+## 常用快捷键
 
 ### tmux（前缀 `<C-b>`）
 
@@ -81,5 +59,5 @@ git status && git add -A && git commit -m "Update zshrc" && git push
 - **编辑与工具**：`jk` 退出插入、`<C-/>` 开关终端、`<Esc><Esc>` 离开终端、`<leader>gg` Lazygit、`<leader>gd` 行内 diff、`<leader>uu` 撤销树
 - **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>uf` 开关保存自动格式化
 - **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>ac` Copilot CLI、`<leader>ap` AI 提示；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES
-- **扩展语言**：在 `home/dot_config/nvim/lua/plugins/lsp.lua` 的 `servers` / `formatters` / `tools` 中按需增删即可。
+- **语言工具**：语言服务优先使用已安装的程序，缺少的工具由 Mason 安装；用 `:Mason` 查看。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` / `formatters` / `tools`。
 

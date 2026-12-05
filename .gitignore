@@ -1,2 +1,6 @@
 .DS_Store
 .idea/
+
+# Machine-specific files must not be committed.
+.zshrc.local
+.gitconfig.local

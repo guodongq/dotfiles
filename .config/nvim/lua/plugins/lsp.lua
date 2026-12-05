@@ -30,6 +30,13 @@ local servers = {
 			},
 		},
 	},
+	lua_ls = {
+		settings = {
+			Lua = {
+				workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
+			},
+		},
+	},
 	pyright = {},
 	ruff = {}, -- Live Python lint diagnostics and code actions
 	vtsls = {
@@ -48,6 +55,7 @@ local formatters = {
 	javascriptreact = { "prettier" },
 	json = { "prettier" },
 	jsonc = { "prettier" },
+	lua = { "stylua" },
 	markdown = { "prettier" },
 	proto = { "buf" }, -- from Homebrew
 	python = { "ruff_organize_imports", "ruff_format" },
@@ -57,7 +65,7 @@ local formatters = {
 }
 
 -- Non-LSP Mason packages (servers above install automatically via mason-lspconfig).
-local tools = { "gofumpt", "goimports", "prettier" }
+local tools = { "gofumpt", "goimports", "prettier", "stylua" }
 
 local function on_attach(event)
 	local client = vim.lsp.get_client_by_id(event.data.client_id)
@@ -107,7 +115,12 @@ return {
 				vim.lsp.config(name, config)
 			end
 			local names = vim.tbl_keys(servers)
-			require("mason-lspconfig").setup({ ensure_installed = names, automatic_enable = false })
+			-- Reuse available servers when their command can be checked.
+			local missing = vim.tbl_filter(function(name)
+				local cmd = vim.lsp.config[name].cmd
+				return type(cmd) ~= "table" or not cmd[1] or vim.fn.executable(cmd[1]) == 0
+			end, names)
+			require("mason-lspconfig").setup({ ensure_installed = missing, automatic_enable = false })
 			vim.lsp.enable(names)
 		end,
 	},

@@ -1,0 +1,27 @@
+- defaults:
+    link:
+      create: true
+
+- link:
+    ~/.zprofile: .zprofile
+    ~/.zshrc: .zshrc
+    ~/.gitconfig: .gitconfig
+    ~/.config/git/ignore: .config/git/ignore
+    ~/.config/tmux/tmux.conf: .config/tmux/tmux.conf
+    ~/.config/nvim: .config/nvim
+
+- shell:
+    - description: Install Oh My Zsh and plugins
+      command: |
+        set -eu
+        omz="$HOME/.oh-my-zsh"
+        [ -d "$omz" ] || git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$omz"
+
+        plugins="${ZSH_CUSTOM:-$omz/custom}/plugins"
+        mkdir -p "$plugins"
+        for plugin in zsh-completions zsh-autosuggestions zsh-syntax-highlighting; do
+          [ -d "$plugins/$plugin" ] || git clone --depth=1 "https://github.com/zsh-users/$plugin.git" "$plugins/$plugin"
+        done
+      stdout: true
+      stderr: true
+      quiet: true
