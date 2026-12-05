@@ -11,13 +11,8 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 require("lazy").setup("plugins", {
-	rocks = { enabled = false }, -- no plugin needs luarocks
+	rocks = { enabled = false },
 	change_detection = { notify = false },
-	performance = {
-		rtp = {
-			disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
-		},
-	},
 })
 
 require("autocmds")

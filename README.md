@@ -1,177 +1,85 @@
 # Dotfiles
 
-Shared zsh, Git, tmux, Neovim and desktop-app configuration for macOS (Apple
-Silicon / Intel) and WSL (Ubuntu). Machine-specific settings stay out of Git.
+macOS 个人配置（zsh、Git、tmux、Neovim 0.12+），使用 [chezmoi](https://www.chezmoi.io/) 管理。
 
-## Install
-
-Prerequisites: Git, Python 3 and zsh (`xcode-select --install` on macOS;
-`sudo apt update && sudo apt install git python3 zsh build-essential curl unzip`
-on WSL/Ubuntu).
+## 新机安装
 
 ```sh
-git clone https://github.com/guodongq/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-./install
+brew install chezmoi
+chezmoi init --apply https://github.com/guodongq/dotfiles.git
 ```
 
-`./install` runs [Dotbot](https://github.com/anishathalye/dotbot) (`install.conf.yaml`)
-idempotently:
+如果把仓库放在 `~/.dotfiles`（而非默认的 `~/.local/share/chezmoi`），在 `~/.config/chezmoi/chezmoi.toml` 中指定源目录后执行 `chezmoi apply`：
 
-- links zsh, Git, `gh`, tmux and Neovim configs (plus iTerm2 profile and VS Code
-  Go snippets on macOS) and removes dead links;
-- clones Oh My Zsh and its three plugins when missing;
-- seeds `${ZDOTDIR:-$HOME}/.zshrc.local` and `~/.gitconfig.local` from `*.example`
-  when missing.
-
-Existing regular files are never overwritten (move them aside and rerun). Use
-`./install --only link` to refresh symlinks only, and `chsh -s "$(command -v zsh)"`
-to make zsh your login shell. Respects absolute `$XDG_CONFIG_HOME` and
-`$ZDOTDIR` when exported before zsh starts.
-
-## Local settings & platform notes
-
-- **Shell (`~/.zshrc.local`):** host-specific PATH entries, environment
-  variables, aliases, or editor overrides (loaded after Oh My Zsh).
-- **Git (`~/.gitconfig.local`):** set name, email and HTTPS credential helper
-  with `git config --file ~/.gitconfig.local` (`--global` would edit this repo
-  through the `~/.gitconfig` symlink).
-- **macOS & WSL:** `.zprofile` finds Homebrew on Apple Silicon, Intel or Linux
-  and prepends `~/.local/bin` and `~/.npm-global/bin` (keeping WSL Windows PATH
-  at the end). `.zshenv` skips Ubuntu's early `compinit`, and `.zshrc` aliases
-  `python`/`pip` to Python 3 only when missing. On WSL, keep the repo in the
-  Linux filesystem (`~/.dotfiles`, not `/mnt/c`); clipboard uses win32yank,
-  Wayland (`wl-clipboard`) or X11 when available, falling back to `clip.exe` /
-  `powershell.exe` (UTF-16LE + LF).
-
-## Layout
-
-```text
-.
-├── install / install.conf.yaml  Dotbot bootstrap and link rules
-├── .zshenv / .zprofile / .zshrc zsh startup chain
-├── .gitconfig / .gitignore_global Git preferences and global ignores
-├── *.local.example              templates for untracked local settings
-├── gh/                          GitHub CLI (`gh co` -> `pr checkout`)
-├── iterm2/                      iTerm2 dynamic profile (macOS)
-├── vscode/                      VS Code settings and Go snippets
-├── tmux/                        tmux configuration
-├── nvim/                        Neovim 0.12+ configuration
-├── tests/                       behavior tests
-└── dotbot/                      installer submodule
+```toml
+sourceDir = "/Users/<your-username>/.dotfiles"
 ```
 
-## Tools & desktop apps
-
-Install the shared CLI toolchain via [Homebrew](https://brew.sh/):
+常用 CLI 工具（可选）：
 
 ```sh
-brew install neovim tmux ripgrep fd tree-sitter-cli buf git-lfs gh node go
+brew install neovim tmux ripgrep fd tree-sitter-cli buf git-lfs node go
 ```
 
-Install `cmake` for CMake projects and a [Nerd Font](https://www.nerdfonts.com)
-(in Windows on WSL). Mason installs LSP servers and formatters, not language
-runtimes or a C compiler.
+## 常用维护命令
 
-- **iTerm2 (macOS):** select the `Dotfiles` dynamic profile (Hack Nerd Font 16
-  pt) and restart iTerm2 after editing `iterm2/profile.json`.
-- **VS Code:** merge `vscode/settings.json` into User Settings by hand (not
-  linked so local paths stay local). Go snippets (`pln`, `plf`) are linked on
-  macOS and can be imported manually on WSL.
-
-## tmux
-
-Minimal, plugin-free `~/.config/tmux/tmux.conf` (tmux 3.2+) with Dracula theme,
-true color, undercurls, focus events, extended keys, mouse, 1-based indexing,
-OSC 52 + local clipboard, and Vi copy mode.
-
-| Key | Action |
+| 命令 | 用途 |
 | --- | --- |
-| `<C-b>` | Prefix (default; avoids shell `<C-a>` and macOS `<C-Space>`) |
-| `prefix` + `\|` / `-` / `c` | Split right / split down / new window (keeps current path) |
-| `prefix` + `h/j/k/l` | Focus pane |
-| `prefix` + `H/J/K/L` | Resize pane (repeatable) |
-| `prefix` + `z` / `d` / `r` | Zoom pane / detach (`tmux attach` resumes) / reload config |
-| `prefix` + `[` | Vi copy mode (`v` select, `C-v` block, `y` copy) |
+| `chezmoi diff` | 预览源目录与 `~/` 的差异（应用前先看） |
+| `chezmoi apply` | 应用所有配置到 `~/`（`-v` 显示详情） |
+| `chezmoi status` | 查看待同步或本地已改动的文件 |
+| `chezmoi edit ~/.zshrc` | 编辑源文件（加 `--apply` 保存后立即生效） |
+| `chezmoi re-add` | 直接改了 `~/` 下的文件后，反向同步回源目录 |
+| `chezmoi add ~/.foo` | 将新文件加入 chezmoi 管理 |
+| `chezmoi forget ~/.foo` | 取消管理某个文件（不删本地文件） |
+| `chezmoi cd` | 进入源目录，方便执行 `git status` / `commit` / `push` |
+| `chezmoi update` | 拉取远程最新提交（`git pull`）并自动 `apply` |
+| `chezmoi managed` | 查看所有受管理的目标文件 |
 
-## Neovim
-
-Requires Neovim 0.12+ (Ubuntu's `apt` package is too old). Plugins, Mason tools
-and Treesitter parsers install automatically on first use.
-
-```text
-nvim/
-├── init.lua               load order and lazy.nvim bootstrap
-└── lua/
-    ├── options.lua        options, diagnostics and WSL clipboard
-    ├── keymaps.lua        core editor, window, buffer and quit keymaps
-    ├── autocmds.lua       auto-reload, winbar, native Undotree, gO outline
-    └── plugins/
-        ├── ui.lua         Dracula, Snacks, persistence.nvim, which-key
-        ├── editor.lua     Treesitter, mini.nvim, grug-far, blink.cmp
-        ├── lsp.lua        LSP servers, formatters, Mason and conform.nvim
-        └── ai.lua         Copilot suggestions and CLI (sidekick.nvim)
-```
-
-- Start Neovim in the project root (`cd project && nvim`); sessions save per
-  directory (`<leader>fp` switches projects, `<leader>fs` restores).
-- Formatting runs on save (`<leader>uf` toggles) and via `<leader>cf`; buffers
-  auto-reload when external tools edit files on disk.
-- Run `:LspCopilotSignIn` once for Copilot (`:Sidekick cli select` for other AI
-  CLIs). Use `:Mason`, `:checkhealth vim.lsp`, and `:ConformInfo` to diagnose
-  tooling.
-- Add languages in `nvim/lua/plugins/lsp.lua` (`servers`, `formatters`,
-  `tools`; uncomment `jdtls` for Java once a JDK is installed).
-
-### Languages
-
-| Language | LSP | Formatting |
-| --- | --- | --- |
-| Go | `gopls` (staticcheck, inlay hints) | `goimports` + `gofumpt` |
-| C/C++ | `clangd` (`--background-index`, `--clang-tidy`) | `clang-format` |
-| Python | `pyright` (`.venv`/`venv` discovery) + `ruff` | Ruff import sort + format |
-| JS/TS/JSX/TSX | `vtsls` (workspace TS, inlay hints) + `eslint` | `biome` (with `biome.json`) or `prettier` |
-| Markdown / JSON / YAML | `marksman` | `prettier` / `biome` |
-
-Python falls back to an active virtualenv/conda env when `.venv` is absent
-(`:LspPyrightSetPythonPath /path/to/python` overrides per workspace). Install
-JS/TS project dependencies before using ESLint or local formatters.
-
-### Keymaps
-
-| Key | Action |
-| --- | --- |
-| `<Space>` | Leader; pause to see groups (`which-key`) |
-| `<leader><space>` / `<leader>/` / `<leader>,` | Find files / grep / switch buffer |
-| `<leader>e` / `<leader>bd` / `<leader>q` | File explorer / close buffer / quit Neovim |
-| `<leader>fp` / `<leader>fr` / `<leader>fw` | Switch project / recent files / grep word |
-| `<leader>f/` / `<leader>fs` / `<leader>fh` | Search buffer / restore session / search help |
-| `<leader>sr` | Multi-file search & replace (`grug-far`) |
-| `gsa` / `gsd` / `gsr` | Add / delete / replace surrounding (`mini.surround`) |
-| `[b` / `]b` / `<C-h/j/k/l>` | Prev/next buffer / focus window |
-| `jk` / `<C-/>` / `<Esc><Esc>` | Leave insert / toggle terminal / leave terminal |
-| `<leader>ac` / `<leader>ap` | Copilot CLI / AI prompt with context |
-| `gd` / `grr` / `gri` / `grt` / `K` | Definition / references / impl / type def / hover |
-| `<leader>ci` / `<leader>co` | Incoming / outgoing call hierarchy |
-| `<leader>ca` / `<leader>cr` / `<leader>cR` / `<leader>cf` | Code action / rename symbol / rename file / format |
-| `<leader>cs` / `<leader>cS` / `<leader>cd` | Document symbols / workspace symbols / diagnostics |
-| `gO` / `<leader>ch` / `]]` / `[[` | Outline sidebar / C++ header / next & prev reference |
-| `<leader>gg` / `<leader>gS` / `<leader>gd` | Lazygit / Git status / inline diff overlay |
-| `<leader>gl` / `<leader>gb` / `[h` / `]h` | File history / blame line / prev & next hunk |
-| `<leader>uf` / `<leader>uh` / `<leader>ud` / `<leader>uw` | Toggle autoformat / inlay hints / diagnostics / wrap |
-| `<leader>uu` / `<leader>un` / `q` | Undo tree / notification history / close lists & helpers |
-
-- **Completion (`blink.cmp`):** `<CR>` accepts, `<C-n>`/`<C-p>` navigate;
-  `<Tab>` jumps snippet fields -> applies Sidekick NES -> literal `<Tab>`.
-- **Explorer (NERDTree-style):** `o`/`l`/`<CR>` open, `h` collapse, `u` up, `C`
-  re-root, `R` refresh, `?` help.
-
-## Tests
+### 典型更新流程
 
 ```sh
-python3 -m unittest discover -s tests -v
+# 方式 1：编辑源文件并立即生效（推荐）
+chezmoi edit --apply ~/.zshrc
+
+# 方式 2：直接改了 ~/.zshrc 后同步回仓库
+chezmoi re-add ~/.zshrc
+
+# 提交推送
+chezmoi cd
+git status && git add -A && git commit -m "Update zshrc" && git push
 ```
 
-Uses isolated temporary home directories and stubbed external commands (never
-touches your real clipboard). Neovim tests skip if plugins are not installed;
-the PowerShell test runs only when `powershell.exe` exists.
+## 目录与命名说明
+
+`.chezmoiroot` 将 `home/` 设为源根目录，只用到两条规则：
+
+- `dot_` → `.`（如 `home/dot_zshrc` → `~/.zshrc`，`home/dot_config/nvim` → `~/.config/nvim`）
+- `run_once_` → 首次 `apply` 执行一次（`run_once_install-omz.sh` 安装 Oh My Zsh 及 3 个插件）
+
+## 本机独立配置（按需自建，不入库）
+
+- **Shell (`~/.zshrc.local`)**：本机 PATH、代理、token、私有别名（`.zshrc` 末尾自动加载）。
+- **Git (`~/.gitconfig.local`)**：设置身份信息（`.gitconfig` 自动 `[include]`）：
+  ```sh
+  git config --file ~/.gitconfig.local user.name "Your Name"
+  git config --file ~/.gitconfig.local user.email "you@example.com"
+  ```
+
+## 常用快捷键速查
+
+### tmux（前缀 `<C-b>`）
+
+- `|` / `-` / `c`：左右分屏 / 上下分屏 / 新窗口（继承当前目录）
+- `h/j/k/l` / `H/J/K/L`：切换窗格 / 调整窗格大小
+- `z` / `d` / `r`：缩放窗格 / 脱离会话（`tmux attach` 恢复） / 重载配置
+- `[`：进入 Vi 复制模式（`v` 选择、`C-v` 块选、`y` 复制到系统剪贴板）
+
+### Neovim（Leader `<Space>`，停顿可看 `which-key`）
+
+- **文件与窗口**：`<leader><space>` 找文件、`<leader>/` 全局搜、`<leader>,` 切 buffer、`<leader>e` 文件树、`<leader>bd` 关 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口
+- **编辑与工具**：`jk` 退出插入、`<C-/>` 开关终端、`<Esc><Esc>` 离开终端、`<leader>gg` Lazygit、`<leader>gd` 行内 diff、`<leader>uu` 撤销树
+- **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>uf` 开关保存自动格式化
+- **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>ac` Copilot CLI、`<leader>ap` AI 提示；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES
+- **扩展语言**：在 `home/dot_config/nvim/lua/plugins/lsp.lua` 的 `servers` / `formatters` / `tools` 中按需增删即可。
+

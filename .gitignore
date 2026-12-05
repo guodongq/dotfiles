@@ -1,6 +1,2 @@
 .DS_Store
 .idea/
-.ruff_cache/
-.zshrc.local
-.gitconfig.local
-__pycache__/

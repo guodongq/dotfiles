@@ -1,4 +1,4 @@
--- Editor: syntax, textobjects, surround, search/replace and completion.
+-- Editor: syntax, autopairs, Git diff, statusline and completion.
 return {
 	-- Treesitter: highlighting, code-block injections and folds (Nvim 0.12 provides an/in selection).
 	{
@@ -23,7 +23,7 @@ return {
 		end,
 	},
 
-	-- mini.nvim: textobjects, surround (gs*), autopairs, icons, Git diff gutter/overlay and statusline
+	-- mini.nvim: autopairs, icons, Git diff gutter/overlay and statusline
 	{
 		"nvim-mini/mini.nvim",
 		lazy = false,
@@ -31,41 +31,12 @@ return {
 			{ "<leader>gd", function() require("mini.diff").toggle_overlay(0) end, desc = "Toggle inline diff" },
 		},
 		config = function()
-			require("mini.ai").setup({ n_lines = 500 })
-			-- Use gs* prefix so Vim's native s stays instant without timeout delay.
-			require("mini.surround").setup({
-				mappings = {
-					add = "gsa",
-					delete = "gsd",
-					find = "gsf",
-					find_left = "gsF",
-					highlight = "gsh",
-					replace = "gsr",
-					update_n_lines = "gsn",
-				},
-			})
 			require("mini.pairs").setup()
 			require("mini.icons").setup()
 			require("mini.icons").mock_nvim_web_devicons()
 			require("mini.diff").setup()
 			require("mini.statusline").setup()
 		end,
-	},
-
-	-- Multi-file search and replace (like VS Code Cmd+Shift+H)
-	{
-		"MagicDuck/grug-far.nvim",
-		cmd = "GrugFar",
-		opts = {},
-		keys = {
-			{ "<leader>sr", function() require("grug-far").open() end, desc = "Search and replace" },
-			{
-				"<leader>sr",
-				function() require("grug-far").with_visual_selection() end,
-				mode = "x",
-				desc = "Search and replace selection",
-			},
-		},
 	},
 
 	-- Completion
