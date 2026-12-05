@@ -10,6 +10,30 @@ local ts_inlay_hints = {
 	},
 }
 
+local function python_path(root_dir)
+	if root_dir then
+		for _, dir in ipairs({ ".venv", "venv" }) do
+			local python = vim.fs.joinpath(root_dir, dir, "bin", "python")
+			if vim.fn.executable(python) == 1 then
+				return python
+			end
+		end
+	end
+	if vim.env.VIRTUAL_ENV then
+		local python = vim.fs.joinpath(vim.env.VIRTUAL_ENV, "bin", "python")
+		if vim.fn.executable(python) == 1 then
+			return python
+		end
+	end
+	local parent = root_dir and vim.fs.dirname(root_dir)
+	local venv = parent
+		and vim.fs.find(".venv", { path = parent, upward = true, stop = vim.uv.os_homedir(), type = "directory" })[1]
+	local python = venv and vim.fs.joinpath(venv, "bin", "python")
+	if python and vim.fn.executable(python) == 1 then
+		return python
+	end
+end
+
 -- 1. LSP servers (keyed by nvim-lspconfig name; inlay hints toggle via <leader>uh)
 local servers = {
 	copilot = {}, -- Next edit suggestions, see plugins/ai.lua
@@ -37,7 +61,17 @@ local servers = {
 			},
 		},
 	},
-	pyright = {},
+	pyright = {
+		on_init = function(client)
+			local python = python_path(client.root_dir)
+			if python then
+				client.settings = vim.tbl_deep_extend("force", client.settings or {}, {
+					python = { pythonPath = python },
+				})
+				client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+			end
+		end,
+	},
 	ruff = {}, -- Live Python lint diagnostics and code actions
 	vtsls = {
 		settings = {

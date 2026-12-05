@@ -12,6 +12,7 @@ vim.o.breakindent = true
 vim.o.linebreak = true
 vim.o.scrolloff = 10
 vim.o.winborder = "rounded"
+vim.o.laststatus = 3 -- single global statusline
 vim.o.showmode = false -- statusline shows the mode
 
 -- Indentation defaults (.editorconfig overrides per project)

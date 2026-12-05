@@ -11,7 +11,22 @@ return {
 		"Mofiqul/dracula.nvim",
 		lazy = false,
 		priority = 1000,
-		config = function() vim.cmd.colorscheme("dracula") end,
+		config = function()
+			require("dracula").setup({
+				overrides = function(colors)
+					return {
+						MiniStatuslineDevinfo = { bg = colors.selection, fg = colors.fg },
+						MiniStatuslineFilename = { bg = colors.menu, fg = colors.fg },
+						MiniStatuslineFileinfo = { bg = colors.selection, fg = colors.fg },
+						StatusLineDiagError = { bg = colors.menu, fg = colors.red, bold = true },
+						StatusLineDiagWarn = { bg = colors.menu, fg = colors.yellow, bold = true },
+						StatusLineDiagInfo = { bg = colors.menu, fg = colors.cyan },
+						StatusLineDiagHint = { bg = colors.menu, fg = colors.purple },
+					}
+				end,
+			})
+			vim.cmd.colorscheme("dracula")
+		end,
 	},
 
 	-- Explorer, pickers, terminal, Git, notifications and toggles

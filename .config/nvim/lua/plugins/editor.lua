@@ -1,3 +1,85 @@
+local function statusline_active()
+	local sl = require("mini.statusline")
+	local mode, mode_hl = sl.section_mode({ trunc_width = 60 })
+
+	local git = ""
+	if not sl.is_truncated(50) and vim.b.minigit_summary_string and vim.b.minigit_summary_string ~= "" then
+		git = " " .. vim.b.minigit_summary_string
+	end
+	local diff = ""
+	if not sl.is_truncated(70) and vim.b.minidiff_summary_string and vim.b.minidiff_summary_string ~= "" then
+		diff = vim.b.minidiff_summary_string
+	end
+
+	local filename = "[No Name]"
+	if vim.bo.buftype == "terminal" then
+		filename = "%t"
+	elseif vim.api.nvim_buf_get_name(0) ~= "" then
+		local path = vim.fn.expand("%:~:.")
+		if sl.is_truncated(90) or #path > 45 then
+			local parent = vim.fn.fnamemodify(path, ":h:t")
+			local name = vim.fn.fnamemodify(path, ":t")
+			path = (parent ~= "." and parent ~= "") and (parent .. "/" .. name) or name
+		end
+		filename = path:gsub("%%", "%%%%")
+		if vim.bo.modified then
+			filename = filename .. " [+]"
+		elseif vim.bo.readonly or not vim.bo.modifiable then
+			filename = filename .. " [RO]"
+		end
+	end
+
+	local diagnostics = ""
+	if not vim.diagnostic.is_enabled or vim.diagnostic.is_enabled({ bufnr = 0 }) then
+		local counts = vim.diagnostic.count(0)
+		local parts = {}
+		local severities = {
+			{ vim.diagnostic.severity.ERROR, "StatusLineDiagError", "" },
+			{ vim.diagnostic.severity.WARN, "StatusLineDiagWarn", "" },
+			{ vim.diagnostic.severity.INFO, "StatusLineDiagInfo", "" },
+			{ vim.diagnostic.severity.HINT, "StatusLineDiagHint", "󰌵" },
+		}
+		for _, s in ipairs(severities) do
+			local n = counts[s[1]]
+			if n and n > 0 then
+				table.insert(parts, string.format("%%#%s#%s %d", s[2], s[3], n))
+			end
+		end
+		if #parts > 0 then
+			diagnostics = table.concat(parts, " ") .. "%#MiniStatuslineFilename#"
+		end
+	end
+
+	local fileinfo = ""
+	if vim.bo.filetype ~= "" and vim.bo.buftype == "" then
+		local icon = MiniIcons.get("filetype", vim.bo.filetype)
+		fileinfo = icon .. " " .. vim.bo.filetype
+		if not sl.is_truncated(80) then
+			local clients = {}
+			for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+				if client.name ~= "copilot" then
+					table.insert(clients, client.name)
+				end
+			end
+			if #clients > 0 then
+				fileinfo = fileinfo .. " · " .. table.concat(clients, ", ")
+			end
+		end
+	end
+
+	local search = sl.section_searchcount({ trunc_width = 50 })
+	return sl.combine_groups({
+		{ hl = mode_hl, strings = { mode } },
+		{ hl = "MiniStatuslineDevinfo", strings = { git, diff } },
+		"%<",
+		{ hl = "MiniStatuslineFilename", strings = { filename } },
+		"%=",
+		{ hl = "MiniStatuslineFilename", strings = { diagnostics, search } },
+		{ hl = "MiniStatuslineFileinfo", strings = { fileinfo } },
+		{ hl = mode_hl, strings = { "%l:%v %p%%" } },
+	})
+end
+
 -- Editor: syntax, autopairs, Git diff, statusline and completion.
 return {
 	-- Treesitter: highlighting, code-block injections and folds (Nvim 0.12 provides an/in selection).
@@ -23,7 +105,7 @@ return {
 		end,
 	},
 
-	-- mini.nvim: autopairs, icons, Git diff gutter/overlay and statusline
+	-- mini.nvim: autopairs, icons, Git branch/diff and statusline
 	{
 		"nvim-mini/mini.nvim",
 		lazy = false,
@@ -34,8 +116,9 @@ return {
 			require("mini.pairs").setup()
 			require("mini.icons").setup()
 			require("mini.icons").mock_nvim_web_devicons()
+			require("mini.git").setup()
 			require("mini.diff").setup()
-			require("mini.statusline").setup()
+			require("mini.statusline").setup({ content = { active = statusline_active } })
 		end,
 	},
 

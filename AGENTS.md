@@ -1,11 +1,17 @@
-# AGENTS.md
+# macOS dotfiles
 
-Minimal macOS dotfiles managed with Dotbot. See `README.md` for installation and keymaps.
+## Dotbot and shell
 
-## Conventions
+- Mirror `~/` in the repo. Map links in `install.conf.yaml` without replacing existing files or symlinks.
+- Leave `~/.zshrc.local` and `~/.gitconfig.local` unmanaged.
+- Keep shell dependency installs idempotent.
 
-- Keep the repository root aligned with `~/` and map managed paths in `install.conf.yaml` without forcing existing files.
-- Keep `~/.zshrc.local` and `~/.gitconfig.local` unmanaged; keep shell dependency installation idempotent.
-- Prefer Neovim 0.12 built-ins and straightforward configuration. Check Lua with `stylua --check .config/nvim` (Mason installs StyLua under `~/.local/share/nvim/mason/bin`).
-- Keep test files out of the repo; run temporary checks in `/tmp` and clean them up.
-- Keep `README.md` concise and updated when changing managed files or keymaps.
+## Neovim
+
+- Prefer Neovim 0.12 built-ins and simple Lua.
+- For Lua edits, run `stylua --check .config/nvim` from the repo root (Mason binary: `~/.local/share/nvim/mason/bin/stylua`).
+
+## Maintenance
+
+- Keep test files in `/tmp` and remove them afterward.
+- [README.md](README.md): keep installation and keymap notes concise; update for managed-file or keymap changes.
