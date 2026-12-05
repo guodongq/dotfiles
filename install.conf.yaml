@@ -17,6 +17,7 @@
     $XDG_CONFIG_HOME/git/ignore: .gitignore_global
     $XDG_CONFIG_HOME/gh/config.yml: gh/config.yml
     $XDG_CONFIG_HOME/nvim: nvim
+    $XDG_CONFIG_HOME/tmux/tmux.conf: tmux/tmux.conf
     ~/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json:
       path: iterm2/profile.json
       if: '[ "$(uname -s)" = Darwin ]'

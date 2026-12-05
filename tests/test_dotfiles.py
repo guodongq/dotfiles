@@ -194,6 +194,7 @@ class DotfilesTests(unittest.TestCase):
                 (".zprofile", ".zprofile"),
                 (".gitignore_global", ".config/git/ignore"),
                 ("gh/config.yml", ".config/gh/config.yml"),
+                ("tmux/tmux.conf", ".config/tmux/tmux.conf"),
             ):
                 path = self.home / target
                 self.assertTrue(path.is_symlink())
@@ -210,6 +211,7 @@ class DotfilesTests(unittest.TestCase):
             (".zshrc", ".zshrc"),
             ("nvim", ".config/nvim"),
             ("gh/config.yml", ".config/gh/config.yml"),
+            ("tmux/tmux.conf", ".config/tmux/tmux.conf"),
             (".gitignore_global", ".config/git/ignore"),
         ):
             self.assertEqual((self.home / target).resolve(), ROOT / source)
@@ -226,6 +228,7 @@ class DotfilesTests(unittest.TestCase):
             (".zshrc", zdotdir / ".zshrc"),
             ("nvim", config / "nvim"),
             ("gh/config.yml", config / "gh/config.yml"),
+            ("tmux/tmux.conf", config / "tmux/tmux.conf"),
             (".gitignore_global", config / "git/ignore"),
         ):
             self.assertTrue(target.is_symlink())
@@ -251,6 +254,7 @@ class DotfilesTests(unittest.TestCase):
                 ".zprofile",
                 ".config/git/ignore",
                 ".config/gh/config.yml",
+                ".config/tmux/tmux.conf",
                 "Library/Application Support/Code/User/snippets/go.json",
             )
         )
@@ -442,3 +446,128 @@ class DotfilesTests(unittest.TestCase):
             "conform.nvim",
         )
         self.assertIn("LSP checks passed", result.stdout)
+
+    @unittest.skipUnless(shutil.which("tmux"), "requires tmux")
+    def test_tmux_config_options_keymaps_and_clipboard_selection(self):
+        tmux = shutil.which("tmux")
+        socket = self.home / "t.sock"
+        config_dir = self.home / "config files"
+        self.env["XDG_CONFIG_HOME"] = str(config_dir)
+        self.link("tmux/tmux.conf", config_dir / "tmux/tmux.conf")
+        self.link("tmux/tmux.conf", ".config/tmux/tmux.conf")
+
+        def query_server(commands):
+            try:
+                return self.run_command(
+                    [
+                        tmux,
+                        "-S",
+                        str(socket),
+                        "new-session",
+                        "-d",
+                        "-s",
+                        "test",
+                        "/bin/sh",
+                        ";",
+                        *commands,
+                    ]
+                )
+            finally:
+                self.run_command([tmux, "-S", str(socket), "kill-server"], check=False)
+
+        result = query_server(
+            [
+                "display-message",
+                "-p",
+                (
+                    "#{default-terminal}|#{escape-time}|#{focus-events}"
+                    "|#{extended-keys}|#{mouse}|#{base-index}|#{pane-base-index}"
+                    "|#{renumber-windows}|#{mode-keys}|#{set-clipboard}"
+                ),
+                ";",
+                "list-keys",
+                "-T",
+                "prefix",
+                ";",
+                "list-keys",
+                "-T",
+                "copy-mode-vi",
+            ]
+        )
+        header, *key_lines = result.stdout.splitlines()
+        self.assertEqual(header, "tmux-256color|10|1|on|1|1|1|1|vi|on")
+        keys = "\n".join(" ".join(line.split()) for line in key_lines)
+        for snippet in (
+            'bind-key -T prefix | split-window -h -c "#{pane_current_path}"',
+            'bind-key -T prefix - split-window -v -c "#{pane_current_path}"',
+            'bind-key -T prefix c new-window -c "#{pane_current_path}"',
+            "bind-key -T prefix h select-pane -L",
+            "bind-key -r -T prefix H resize-pane -L 5",
+            f'bind-key -T prefix r source-file "{config_dir}/tmux/tmux.conf"',
+            "bind-key -T copy-mode-vi v send-keys -X begin-selection",
+            "bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle",
+            "bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel",
+        ):
+            self.assertIn(snippet, keys)
+
+        # Verify default XDG fallback when XDG_CONFIG_HOME is unset.
+        saved_xdg = self.env.pop("XDG_CONFIG_HOME")
+        fallback = query_server(["list-keys", "-T", "prefix"])
+        self.assertIn(
+            f"source-file {self.home}/.config/tmux/tmux.conf", fallback.stdout
+        )
+        self.env["XDG_CONFIG_HOME"] = saved_xdg
+
+        cases = (
+            ("macos", ("pbcopy", "clip.exe"), {}, "pbcopy"),
+            (
+                "win32yank",
+                ("win32yank.exe", "wl-copy", "xclip", "clip.exe"),
+                {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"},
+                "win32yank.exe -i --crlf",
+            ),
+            (
+                "wayland",
+                ("wl-copy", "xclip", "clip.exe"),
+                {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"},
+                "wl-copy",
+            ),
+            (
+                "x11",
+                ("xclip", "xsel", "clip.exe"),
+                {"DISPLAY": ":0"},
+                "xclip -in -selection clipboard",
+            ),
+            (
+                "wsl",
+                ("clip.exe",),
+                {},
+                "iconv -f utf-8 -t utf-16le | clip.exe",
+            ),
+            ("headless", (), {}, ""),
+        )
+        for name, tools, extra_env, expected in cases:
+            with self.subTest(mode=name):
+                stubs = self.home / f"bin-{name}"
+                stubs.mkdir()
+                for tool in tools:
+                    path = stubs / tool
+                    path.write_text("#!/bin/sh\nexit 0\n")
+                    path.chmod(0o755)
+                saved = {
+                    key: self.env.get(key)
+                    for key in ("PATH", "DISPLAY", "WAYLAND_DISPLAY")
+                }
+                self.env["PATH"] = f"{stubs}:/bin"
+                self.env.pop("DISPLAY", None)
+                self.env.pop("WAYLAND_DISPLAY", None)
+                self.env.update(extra_env)
+                try:
+                    out = query_server(["show-options", "-sv", "copy-command"])
+                    self.assertEqual(out.stdout.strip(), expected)
+                finally:
+                    for key, value in saved.items():
+                        if value is None:
+                            self.env.pop(key, None)
+                        else:
+                            self.env[key] = value

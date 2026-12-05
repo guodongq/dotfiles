@@ -1,6 +1,6 @@
 # Dotfiles
 
-zsh, Git, Neovim and desktop-app configuration for macOS (Apple Silicon and
+zsh, Git, tmux, Neovim and desktop-app configuration for macOS (Apple Silicon and
 Intel) and WSL (Ubuntu). One set of files, with platform checks only where
 needed; machine-specific settings and credentials stay out of Git.
 
@@ -25,7 +25,7 @@ cd ~/.dotfiles
 `./install` runs [Dotbot](https://github.com/anishathalye/dotbot) with
 `install.conf.yaml` and is safe to rerun. It:
 
-- links the shell, Git, GitHub CLI and Neovim configs, plus the iTerm2 profile
+- links the shell, Git, GitHub CLI, tmux and Neovim configs, plus the iTerm2 profile
   and VS Code Go snippets on macOS, and removes dead links to deleted files;
 - clones Oh My Zsh and three zsh plugins when missing (it never updates them);
 - creates the local settings files from the examples when missing.
@@ -69,7 +69,8 @@ Both use the same files. The differences:
 - **Clipboard:** macOS uses Neovim's built-in provider. WSL uses win32yank,
   Wayland (`sudo apt install wl-clipboard` on WSLg) or X11 when available, and
   otherwise `clip.exe` / `powershell.exe` with Unicode and line endings handled;
-  this needs WSL interoperability. An explicit `g:clipboard` always wins.
+  this needs WSL interoperability. An explicit `g:clipboard` always wins. tmux
+  uses OSC 52 plus the same local clipboard tools in copy mode.
 - **Git over HTTPS:** macOS uses the Keychain; on WSL, enable the GitHub CLI
   helper in `~/.gitconfig.local` (see `.gitconfig.local.example`).
 - **Desktop apps:** the iTerm2 profile and VS Code snippets are linked on macOS
@@ -92,6 +93,7 @@ Both use the same files. The differences:
 ├── gh/                     GitHub CLI: `gh co` checks out a PR
 ├── iterm2/                 iTerm2 profile
 ├── vscode/                 VS Code settings and Go snippets
+├── tmux/                   tmux configuration
 ├── nvim/                   Neovim, see below
 ├── tests/                  behavior tests
 └── dotbot/                 installer submodule
@@ -103,7 +105,7 @@ Both use the same files. The differences:
 on macOS and WSL with [Homebrew](https://brew.sh/):
 
 ```sh
-brew install neovim ripgrep fd tree-sitter-cli buf git-lfs gh node go
+brew install neovim tmux ripgrep fd tree-sitter-cli buf git-lfs gh node go
 ```
 
 `ripgrep` and `fd` power search, `tree-sitter-cli` (not `tree-sitter`, the
@@ -125,6 +127,25 @@ project. npm keeps its defaults, so nvm, fnm and Volta work;
   (**Preferences: Open User Settings (JSON)**); it is not linked because local
   settings hold machine paths. Go snippets: `pln` for `fmt.Println`, `plf` for
   `fmt.Printf`; on WSL, import them with **Snippets: Configure Snippets**.
+
+## tmux
+
+Minimal, plugin-free configuration at `~/.config/tmux/tmux.conf` (or
+`$XDG_CONFIG_HOME/tmux/tmux.conf`, requires tmux 3.2+), matching Neovim's
+Dracula theme and supporting true color, undercurls, focus events (for Neovim
+auto-reload), extended keys, mouse scrolling, 1-based indexing and Vi copy mode.
+
+| Key | Action |
+| --- | --- |
+| `<C-b>` | Prefix (default; avoids shell `<C-a>` and macOS `<C-Space>`) |
+| `prefix` + `\|` / `-` | Split pane right / down (inherits current directory) |
+| `prefix` + `c` | New window (inherits current directory) |
+| `prefix` + `h/j/k/l` | Focus left / lower / upper / right pane |
+| `prefix` + `H/J/K/L` | Resize pane (repeatable) |
+| `prefix` + `z` | Zoom / unzoom current pane |
+| `prefix` + `[` | Enter Vi copy mode (`v` select, `C-v` block, `y` copy) |
+| `prefix` + `d` | Detach from session (`tmux attach` to resume) |
+| `prefix` + `r` | Reload `tmux.conf` |
 
 ## Neovim
 
@@ -190,7 +211,7 @@ nvim/
 | --- | --- |
 | `<Space>` | Leader; pause to see available keys |
 | `<leader><space>` / `<leader>/` / `<leader>,` | Find files / search text / switch buffer |
-| `<leader>e` / `<leader>bd` | File explorer / close buffer |
+| `<leader>e` / `<leader>bd` / `<leader>q` | File explorer / close buffer / quit Neovim |
 | `<leader>fp` / `<leader>fr` / `<leader>fw` | Switch project (with session) / recent files / search word |
 | `<leader>f/` / `<leader>fs` / `<leader>fh` | Search current buffer / restore session / search help |
 | `<leader>sr` | Multi-file search and replace (`grug-far`) |
