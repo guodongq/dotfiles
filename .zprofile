@@ -11,6 +11,3 @@ unset _brew
 
 # Personal tools win; ~/.npm-global/bin serves NPM_CONFIG_PREFIX (see .zshrc.local.example).
 path=("$HOME/.local/bin" "$HOME/.npm-global/bin" $path)
-
-# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
-case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

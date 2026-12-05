@@ -42,10 +42,12 @@ class DotfilesTests(unittest.TestCase):
         path.chmod(0o755)
         self.env["PATH"] = str(commands) + os.pathsep + os.environ["PATH"]
 
-    def run_command(self, command, *, input=None, check=True, cwd=None, text=True):
+    def run_command(
+        self, command, *, env=None, input=None, check=True, cwd=None, text=True
+    ):
         result = subprocess.run(
             command,
-            env=self.env,
+            env=self.env if env is None else env,
             cwd=cwd,
             input=input,
             capture_output=True,
@@ -456,7 +458,7 @@ class DotfilesTests(unittest.TestCase):
         self.link("tmux/tmux.conf", config_dir / "tmux/tmux.conf")
         self.link("tmux/tmux.conf", ".config/tmux/tmux.conf")
 
-        def query_server(commands):
+        def query_server(commands, *, env=None):
             try:
                 return self.run_command(
                     [
@@ -470,10 +472,13 @@ class DotfilesTests(unittest.TestCase):
                         "/bin/sh",
                         ";",
                         *commands,
-                    ]
+                    ],
+                    env=env,
                 )
             finally:
-                self.run_command([tmux, "-S", str(socket), "kill-server"], check=False)
+                self.run_command(
+                    [tmux, "-S", str(socket), "kill-server"], env=env, check=False
+                )
 
         result = query_server(
             [
@@ -511,13 +516,17 @@ class DotfilesTests(unittest.TestCase):
             self.assertIn(snippet, keys)
 
         # Verify default XDG fallback when XDG_CONFIG_HOME is unset.
-        saved_xdg = self.env.pop("XDG_CONFIG_HOME")
-        fallback = query_server(["list-keys", "-T", "prefix"])
+        fallback = query_server(
+            ["list-keys", "-T", "prefix"],
+            env={k: v for k, v in self.env.items() if k != "XDG_CONFIG_HOME"},
+        )
         self.assertIn(
             f"source-file {self.home}/.config/tmux/tmux.conf", fallback.stdout
         )
-        self.env["XDG_CONFIG_HOME"] = saved_xdg
 
+        base_env = {
+            k: v for k, v in self.env.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")
+        }
         cases = (
             ("macos", ("pbcopy", "clip.exe"), {}, "pbcopy"),
             (
@@ -554,20 +563,8 @@ class DotfilesTests(unittest.TestCase):
                     path = stubs / tool
                     path.write_text("#!/bin/sh\nexit 0\n")
                     path.chmod(0o755)
-                saved = {
-                    key: self.env.get(key)
-                    for key in ("PATH", "DISPLAY", "WAYLAND_DISPLAY")
-                }
-                self.env["PATH"] = f"{stubs}:/bin"
-                self.env.pop("DISPLAY", None)
-                self.env.pop("WAYLAND_DISPLAY", None)
-                self.env.update(extra_env)
-                try:
-                    out = query_server(["show-options", "-sv", "copy-command"])
-                    self.assertEqual(out.stdout.strip(), expected)
-                finally:
-                    for key, value in saved.items():
-                        if value is None:
-                            self.env.pop(key, None)
-                        else:
-                            self.env[key] = value
+                out = query_server(
+                    ["show-options", "-sv", "copy-command"],
+                    env={**base_env, "PATH": f"{stubs}:/bin", **extra_env},
+                )
+                self.assertEqual(out.stdout.strip(), expected)

@@ -44,11 +44,11 @@ Tests isolate `HOME`, `ZDOTDIR`, and `XDG_*` in temporary directories and stub e
 ### Neovim Configuration
 
 - **Boot order** (`nvim/init.lua`): `options` → `lazy.nvim` (`lua/plugins/*.lua`) → `autocmds` → `keymaps`. Keep `mapleader`, `maplocalleader`, and `vim.g.autoformat` in `nvim/lua/options.lua` so they exist before `lazy.nvim` registers plugin keymaps.
-- **Single source of truth for language tooling**: declare all LSP servers (`M.servers`), formatters (`M.formatters`), and extra Mason packages (`M.tools`) in `nvim/lua/languages.lua`—`nvim/lua/plugins/lsp.lua` consumes them directly:
-  - `mason-lspconfig` installs `M.servers` with `automatic_enable = false`; `vim.lsp.enable(names)` enables only declared servers (for example `vtsls` without `ts_ls`).
+- **Single file for language tooling**: declare all LSP servers (`servers`), formatters (`formatters`), and extra Mason packages (`tools`) at the top of `nvim/lua/plugins/lsp.lua`:
+  - `mason-lspconfig` installs `servers` with `automatic_enable = false`; `vim.lsp.enable(names)` enables only declared servers (for example `vtsls` without `ts_ls`).
   - `nvim-lspconfig` lazy-loads on `BufReadPre`/`BufNewFile` and depends on `saghen/blink.cmp` so `blink.cmp` registers `vim.lsp.config["*"].capabilities` before servers start.
-  - `LspAttach` gates buffer keymaps with `client:supports_method(...)` so Copilot never hijacks LSP navigation on non-code buffers, disables `ruff`'s hover so `pyright` owns hover, and `pyright`'s `before_init` resolves project `.venv`/`venv` on the per-client `config` parameter so interpreter paths never leak into the shared server config.
-  - `conform.nvim` pairs `M.formatters` with `biome = { require_cwd = true }` and `stop_after_first = true` so JS/TS/JSON use Biome only when `biome.json` exists and Prettier otherwise; `vim.g.autoformat` toggles save formatting via `<leader>uf` in `nvim/lua/plugins/ui.lua`.
+  - `LspAttach` (`on_attach`) gates buffer keymaps with `client:supports_method(...)` so Copilot never hijacks LSP navigation on non-code buffers, disables `ruff`'s hover so `pyright` owns hover, and `pyright`'s `before_init` resolves project `.venv`/`venv` on the per-client `config` parameter so interpreter paths never leak into the shared server config.
+  - `conform.nvim` pairs `formatters` with `biome = { require_cwd = true }` and `stop_after_first = true` so JS/TS/JSON use Biome only when `biome.json` exists and Prettier otherwise; `vim.g.autoformat` toggles save formatting via `<leader>uf` in `nvim/lua/plugins/ui.lua`.
 - **Cross-plugin behavior**:
   - Insert-mode `<Tab>` priority (`plugins/editor.lua` + `plugins/ai.lua`): `snippet_forward` → `sidekick.nes_jump_or_apply()` → literal `<Tab>`. `<CR>` accepts completion items; `<Tab>` never selects them.
   - `plugins/ui.lua` overrides Snacks explorer keys (`o`, `u`, `C`, `R`) for NERDTree-style navigation, while `autocmds.lua` docks location lists (including `gO` outline) as a 40-column right sidebar (`vim.w[win].sidebar` preserves manual resizes on refresh), keeps quickfix at the bottom, and maps `q` to close lists and read-only helper windows.

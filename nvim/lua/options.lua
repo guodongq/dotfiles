@@ -35,12 +35,11 @@ vim.o.clipboard = "unnamedplus"
 
 -- Prefer native providers; fall back to Windows tools on WSL without a clipboard tool.
 if vim.fn.has("wsl") == 1 and vim.g.clipboard == nil then
-	local wayland = (vim.env.WAYLAND_DISPLAY or "") ~= ""
-	local x11 = (vim.env.DISPLAY or "") ~= ""
-	local native = vim.fn.executable("win32yank.exe") == 1
-		or (wayland and vim.fn.executable("wl-copy") == 1 and vim.fn.executable("wl-paste") == 1)
-		or (x11 and (vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1))
-	if not native and vim.fn.executable("clip.exe") == 1 and vim.fn.executable("powershell.exe") == 1 then
+	local function has(cmd) return vim.fn.executable(cmd) == 1 end
+	local native = has("win32yank.exe")
+		or ((vim.env.WAYLAND_DISPLAY or "") ~= "" and has("wl-copy") and has("wl-paste"))
+		or ((vim.env.DISPLAY or "") ~= "" and (has("xclip") or has("xsel")))
+	if not native and has("clip.exe") and has("powershell.exe") then
 		local function copy(lines)
 			-- clip.exe needs UTF-16LE for non-ASCII text.
 			local text = vim.iconv(table.concat(lines, "\n"), "utf-8", "utf-16le")

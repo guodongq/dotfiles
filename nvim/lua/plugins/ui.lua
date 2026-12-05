@@ -2,13 +2,7 @@
 -- A project is Neovim's working directory: start nvim in the project root, or switch via <leader>fp.
 
 -- NERDTree-style explorer keys (Snacks defaults: o opens externally, u refreshes).
-local explorer_keys = {
-	o = "confirm",
-	u = "explorer_up",
-	C = "explorer_focus",
-	R = "explorer_update",
-}
-
+local explorer_keys = { o = "confirm", u = "explorer_up", C = "explorer_focus", R = "explorer_update" }
 local function terminal() Snacks.terminal(nil, { win = { position = "right" } }) end
 
 return {
