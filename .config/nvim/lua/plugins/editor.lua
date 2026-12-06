@@ -105,7 +105,15 @@ return {
 		end,
 	},
 
-	-- mini.nvim: autopairs, icons, Git branch/diff and statusline
+	-- Treesitter textobjects (provides @function/@class queries for mini.ai and Sidekick)
+	{
+		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "main",
+		dependencies = { "nvim-treesitter/nvim-treesitter" },
+		opts = {},
+	},
+
+	-- mini.nvim: textobjects, surround, autopairs, icons, Git branch/diff and statusline
 	{
 		"nvim-mini/mini.nvim",
 		lazy = false,
@@ -113,6 +121,14 @@ return {
 			{ "<leader>gd", function() require("mini.diff").toggle_overlay(0) end, desc = "Toggle inline diff" },
 		},
 		config = function()
+			local ai = require("mini.ai")
+			ai.setup({
+				custom_textobjects = {
+					f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+					c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+				},
+			})
+			require("mini.surround").setup()
 			require("mini.pairs").setup()
 			require("mini.icons").setup()
 			require("mini.icons").mock_nvim_web_devicons()
@@ -120,6 +136,22 @@ return {
 			require("mini.diff").setup()
 			require("mini.statusline").setup({ content = { active = statusline_active } })
 		end,
+	},
+
+	-- Project-wide search and replace
+	{
+		"MagicDuck/grug-far.nvim",
+		cmd = "GrugFar",
+		keys = {
+			{ "<leader>fs", function() require("grug-far").open({ transient = true }) end, desc = "Search & replace" },
+			{
+				"<leader>fs",
+				function() require("grug-far").with_visual_selection({ transient = true }) end,
+				mode = "x",
+				desc = "Search & replace selection",
+			},
+		},
+		opts = {},
 	},
 
 	-- Completion

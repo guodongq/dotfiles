@@ -36,6 +36,7 @@ end
 
 -- 1. LSP servers (keyed by nvim-lspconfig name; inlay hints toggle via <leader>uh)
 local servers = {
+	bashls = {},
 	copilot = {}, -- Next edit suggestions, see plugins/ai.lua
 	eslint = { settings = { format = false } },
 	gopls = {
@@ -54,6 +55,7 @@ local servers = {
 			},
 		},
 	},
+	jsonls = {},
 	lua_ls = {
 		settings = {
 			Lua = {
@@ -62,6 +64,7 @@ local servers = {
 		},
 	},
 	pyright = {
+		settings = { pyright = { disableOrganizeImports = true } },
 		on_init = function(client)
 			local python = python_path(client.root_dir)
 			if python then
@@ -80,6 +83,7 @@ local servers = {
 			javascript = ts_inlay_hints,
 		},
 	},
+	yamlls = {},
 }
 
 -- 2. Formatters by filetype (unlisted filetypes fall back to LSP)
@@ -101,6 +105,21 @@ local formatters = {
 -- Non-LSP Mason packages (servers above install automatically via mason-lspconfig).
 local tools = { "gofumpt", "goimports", "prettier", "stylua" }
 
+-- Fall back to the full line when a line has diagnostics outside the cursor column (e.g. col-0 Ruff N999).
+local function code_action()
+	if vim.fn.mode() == "n" then
+		local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+		local diags = vim.diagnostic.get(0, { lnum = row - 1 })
+		local on_cursor = vim.iter(diags)
+			:any(function(d) return col >= d.col and (d.end_lnum > row - 1 or col <= d.end_col) end)
+		if #diags > 0 and not on_cursor then
+			local len = #vim.api.nvim_get_current_line()
+			return vim.lsp.buf.code_action({ range = { start = { row, 0 }, ["end"] = { row, len } } })
+		end
+	end
+	vim.lsp.buf.code_action()
+end
+
 local function on_attach(event)
 	local client = vim.lsp.get_client_by_id(event.data.client_id)
 	if not client then
@@ -118,7 +137,7 @@ local function on_attach(event)
 	map("references", "grr", function() Snacks.picker.lsp_references() end, "References")
 	map("implementation", "gri", function() Snacks.picker.lsp_implementations() end, "Implementations")
 	map("typeDefinition", "grt", function() Snacks.picker.lsp_type_definitions() end, "Type definition")
-	map("codeAction", "<leader>ca", vim.lsp.buf.code_action, "Code action", { "n", "x" })
+	map("codeAction", "<leader>ca", code_action, "Code action", { "n", "x" })
 	map("rename", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
 
 	if client.name == "ruff" then

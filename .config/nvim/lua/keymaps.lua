@@ -3,6 +3,7 @@ local map = vim.keymap.set
 
 -- General
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
+map("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 map("n", "<leader>q", "<cmd>confirm qall<cr>", { desc = "Quit Neovim" })
 map("n", "<leader>uu", "<cmd>Undotree<cr>", { desc = "Undo tree" })
 

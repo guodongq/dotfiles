@@ -3,7 +3,32 @@
 
 -- NERDTree-style explorer keys (Snacks defaults: o opens externally, u refreshes).
 local explorer_keys = { o = "confirm", u = "explorer_up", C = "explorer_focus", R = "explorer_update" }
-local function terminal() Snacks.terminal(nil, { win = { position = "right" } }) end
+local function terminal()
+	Snacks.terminal(nil, {
+		win = {
+			position = "right",
+			keys = { nav_left = { "<C-h>", "<C-\\><C-n><C-w>h", mode = "t", desc = "Focus left window" } },
+		},
+	})
+end
+
+local function run_test()
+	local ft, file = vim.bo.filetype, vim.fn.expand("%")
+	local cmd
+	if ft == "go" then
+		local dir = vim.fn.expand("%:.:h")
+		cmd = { "go", "test", "-v", dir == "." and "." or ("./" .. dir) }
+	elseif ft == "python" then
+		local venv = vim.fs.find(".venv", { path = vim.fn.expand("%:p:h"), upward = true, type = "directory" })[1]
+		local pytest = venv and vim.fs.joinpath(venv, "bin", "pytest")
+		cmd = { (pytest and vim.fn.executable(pytest) == 1) and pytest or "pytest", file }
+	elseif vim.list_contains({ "javascript", "javascriptreact", "typescript", "typescriptreact" }, ft) then
+		cmd = { "npm", "test" }
+	else
+		return Snacks.notify.warn("No test runner for " .. (ft ~= "" and ft or "this buffer"))
+	end
+	Snacks.terminal.open(cmd, { interactive = false, auto_close = false, win = { position = "right" } })
+end
 
 return {
 	-- Modern Lua Dracula colorscheme (Treesitter, LSP semantic tokens, Blink, Snacks)
@@ -42,6 +67,14 @@ return {
 			notifier = { enabled = true },
 			picker = {
 				enabled = true,
+				actions = {
+					sidekick_send = function(...) return require("sidekick.cli.picker.snacks").send(...) end,
+				},
+				win = {
+					input = {
+						keys = { ["<a-a>"] = { "sidekick_send", mode = { "n", "i" } } },
+					},
+				},
 				sources = { explorer = { win = { list = { keys = explorer_keys } } } },
 			},
 			quickfile = { enabled = true },
@@ -79,12 +112,16 @@ return {
 				desc = "Search selection or word",
 			},
 			{ "<leader>fr", function() Snacks.picker.recent({ filter = { cwd = true } }) end, desc = "Recent files" },
+			{ "<leader>fR", function() Snacks.picker.resume() end, desc = "Resume picker" },
 			{ "<leader>fp", function() Snacks.picker.projects() end, desc = "Switch project" },
 
 			-- Code & Git
 			{ "<leader>cs", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols" },
 			{ "<leader>cS", function() Snacks.picker.lsp_workspace_symbols() end, desc = "Workspace symbols" },
 			{ "<leader>cd", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
+			{ "<leader>cD", function() Snacks.picker.diagnostics_buffer() end, desc = "Buffer diagnostics" },
+			{ "<leader>ct", run_test, desc = "Run test" },
+			{ "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
 			{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
 		},
 	},
