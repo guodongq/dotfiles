@@ -105,12 +105,63 @@ return {
 		end,
 	},
 
-	-- Treesitter textobjects (provides @function/@class queries for mini.ai and Sidekick)
+	-- Treesitter textobjects (provides @function/@class queries for mini.ai, Sidekick and jump motions)
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
 		branch = "main",
+		lazy = false,
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
+		opts = { move = { set_jumps = true } },
+		keys = {
+			{
+				"]f",
+				function()
+					require("nvim-treesitter-textobjects.move").goto_next_start("@function.outer", "textobjects")
+				end,
+				mode = { "n", "x", "o" },
+				desc = "Next function",
+			},
+			{
+				"[f",
+				function()
+					require("nvim-treesitter-textobjects.move").goto_previous_start("@function.outer", "textobjects")
+				end,
+				mode = { "n", "x", "o" },
+				desc = "Previous function",
+			},
+			{
+				"]c",
+				function() require("nvim-treesitter-textobjects.move").goto_next_start("@class.outer", "textobjects") end,
+				mode = { "n", "x", "o" },
+				desc = "Next class",
+			},
+			{
+				"[c",
+				function()
+					require("nvim-treesitter-textobjects.move").goto_previous_start("@class.outer", "textobjects")
+				end,
+				mode = { "n", "x", "o" },
+				desc = "Previous class",
+			},
+		},
+	},
+
+	-- Sticky function/class header at the top of the window
+	{
+		"nvim-treesitter/nvim-treesitter-context",
+		event = { "BufReadPost", "BufNewFile" },
+		opts = { max_lines = 3 },
+	},
+
+	-- Fast in-screen jump (`s` jump, `S` Treesitter node selection)
+	{
+		"folke/flash.nvim",
+		event = "VeryLazy",
 		opts = {},
+		keys = {
+			{ "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash jump" },
+			{ "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
+		},
 	},
 
 	-- mini.nvim: textobjects, surround, autopairs, icons, Git branch/diff and statusline
@@ -128,7 +179,17 @@ return {
 					c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
 				},
 			})
-			require("mini.surround").setup()
+			require("mini.surround").setup({
+				-- Use `gs*` so `s` stays free for flash.nvim.
+				mappings = {
+					add = "gsa",
+					delete = "gsd",
+					find = "gsf",
+					find_left = "gsF",
+					highlight = "gsh",
+					replace = "gsr",
+				},
+			})
 			require("mini.pairs").setup()
 			require("mini.icons").setup()
 			require("mini.icons").mock_nvim_web_devicons()

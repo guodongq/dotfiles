@@ -12,20 +12,27 @@ local function terminal()
 	})
 end
 
-local function run_test()
-	local ft, file = vim.bo.filetype, vim.fn.expand("%")
+local function run_code()
+	local ft, file, name = vim.bo.filetype, vim.fn.expand("%"), vim.fn.expand("%:t")
 	local cmd
 	if ft == "go" then
-		local dir = vim.fn.expand("%:.:h")
-		cmd = { "go", "test", "-v", dir == "." and "." or ("./" .. dir) }
+		if name:match("_test%.go$") then
+			local dir = vim.fn.expand("%:.:h")
+			local pkg = (dir == "." or vim.startswith(dir, "/")) and dir or ("./" .. dir)
+			cmd = { "go", "test", "-v", pkg }
+		else
+			cmd = { "go", "run", file }
+		end
 	elseif ft == "python" then
 		local venv = vim.fs.find(".venv", { path = vim.fn.expand("%:p:h"), upward = true, type = "directory" })[1]
-		local pytest = venv and vim.fs.joinpath(venv, "bin", "pytest")
-		cmd = { (pytest and vim.fn.executable(pytest) == 1) and pytest or "pytest", file }
+		local is_test = name:match("^test_.*%.py$") or name:match("_test%.py$")
+		local bin = is_test and "pytest" or "python"
+		local exe = venv and vim.fs.joinpath(venv, "bin", bin)
+		cmd = { (exe and vim.fn.executable(exe) == 1) and exe or (is_test and "pytest" or "python3"), file }
 	elseif vim.list_contains({ "javascript", "javascriptreact", "typescript", "typescriptreact" }, ft) then
-		cmd = { "npm", "test" }
+		cmd = (name:match("%.test%.") or name:match("%.spec%.")) and { "npm", "test" } or { "node", file }
 	else
-		return Snacks.notify.warn("No test runner for " .. (ft ~= "" and ft or "this buffer"))
+		return Snacks.notify.warn("No runner for " .. (ft ~= "" and ft or "this buffer"))
 	end
 	Snacks.terminal.open(cmd, { interactive = false, auto_close = false, win = { position = "right" } })
 end
@@ -120,7 +127,7 @@ return {
 			{ "<leader>cS", function() Snacks.picker.lsp_workspace_symbols() end, desc = "Workspace symbols" },
 			{ "<leader>cd", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
 			{ "<leader>cD", function() Snacks.picker.diagnostics_buffer() end, desc = "Buffer diagnostics" },
-			{ "<leader>ct", run_test, desc = "Run test" },
+			{ "<leader>ct", run_code, desc = "Run file or test" },
 			{ "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
 			{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
 		},

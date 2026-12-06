@@ -55,7 +55,12 @@ local servers = {
 			},
 		},
 	},
-	jsonls = {},
+	jsonls = {
+		before_init = function(_, config) config.settings.json.schemas = require("schemastore").json.schemas() end,
+		settings = {
+			json = { validate = { enable = true } },
+		},
+	},
 	lua_ls = {
 		settings = {
 			Lua = {
@@ -83,7 +88,12 @@ local servers = {
 			javascript = ts_inlay_hints,
 		},
 	},
-	yamlls = {},
+	yamlls = {
+		before_init = function(_, config) config.settings.yaml.schemas = require("schemastore").yaml.schemas() end,
+		settings = {
+			yaml = { schemaStore = { enable = false, url = "" } },
+		},
+	},
 }
 
 -- 2. Formatters by filetype (unlisted filetypes fall back to LSP)
@@ -154,6 +164,7 @@ return {
 		cmd = { "LspInfo", "LspStart", "LspRestart" },
 		dependencies = {
 			"saghen/blink.cmp",
+			{ "b0o/SchemaStore.nvim", lazy = true },
 			{ "mason-org/mason.nvim", cmd = "Mason", opts = {} },
 			"mason-org/mason-lspconfig.nvim",
 			{ "WhoIsSethDaniel/mason-tool-installer.nvim", opts = { ensure_installed = tools } },
