@@ -9,6 +9,7 @@ map("n", "<leader>uu", "<cmd>Undotree<cr>", { desc = "Undo tree" })
 
 -- Insert and terminal mode
 map("i", "jk", "<Esc>")
+map("i", "<C-l>", "<Right>", { desc = "Move right" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 -- Windows and buffers (keep Vim's native H / L for screen top / bottom)
@@ -18,6 +19,9 @@ map("n", "<C-k>", "<C-w>k", { desc = "Focus upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Focus right window" })
 map("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
 map("n", "]b", "<cmd>bnext<cr>", { desc = "Next buffer" })
+map("n", "<leader>bp", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
+map("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Next buffer" })
+map("n", "<leader>bD", "<cmd>bdelete<cr>", { desc = "Close buffer and window" })
 
 -- Move by screen lines on wrapped text unless a count is given.
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })

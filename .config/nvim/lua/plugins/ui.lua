@@ -1,5 +1,5 @@
 -- UI: theme, Snacks (explorer, pickers, terminal, Git, toggles) and key hints.
--- A project is Neovim's working directory: start nvim in the project root, or switch via <leader>fp.
+-- A project is Neovim's working directory: start nvim in the project root, or switch via <leader>sp.
 
 -- NERDTree-style explorer keys (Snacks defaults: o opens externally, u refreshes).
 local explorer_keys = { o = "confirm", u = "explorer_up", C = "explorer_focus", R = "explorer_update" }
@@ -106,21 +106,24 @@ return {
 			{ "<leader>/", function() Snacks.picker.grep() end, desc = "Search text (grep)" },
 			{ "<leader>,", function() Snacks.picker.buffers() end, desc = "Switch buffer" },
 			{ "<leader>e", function() Snacks.explorer() end, desc = "File explorer" },
-			{ "<leader>bd", function() Snacks.bufdelete() end, desc = "Close buffer" },
 			{ "<c-/>", terminal, mode = { "n", "t" }, desc = "Toggle terminal" },
 			{ "]]", function() Snacks.words.jump(vim.v.count1) end, desc = "Next reference" },
 			{ "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Previous reference" },
 
-			-- Find & project
+			-- Buffers
+			{ "<leader>bd", function() Snacks.bufdelete() end, desc = "Close buffer" },
+			{ "<leader>bl", function() Snacks.picker.buffers() end, desc = "List buffers" },
+
+			-- Search
 			{
-				"<leader>fw",
+				"<leader>sw",
 				function() Snacks.picker.grep_word() end,
 				mode = { "n", "x" },
 				desc = "Search selection or word",
 			},
-			{ "<leader>fr", function() Snacks.picker.recent({ filter = { cwd = true } }) end, desc = "Recent files" },
-			{ "<leader>fR", function() Snacks.picker.resume() end, desc = "Resume picker" },
-			{ "<leader>fp", function() Snacks.picker.projects() end, desc = "Switch project" },
+			{ "<leader>sr", function() Snacks.picker.recent({ filter = { cwd = true } }) end, desc = "Recent files" },
+			{ "<leader>sR", function() Snacks.picker.resume() end, desc = "Resume picker" },
+			{ "<leader>sp", function() Snacks.picker.projects() end, desc = "Switch project" },
 
 			-- Code & Git
 			{ "<leader>cs", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols" },
@@ -142,8 +145,8 @@ return {
 				{ "<leader>a", group = "AI", mode = { "n", "x" } },
 				{ "<leader>b", group = "Buffers" },
 				{ "<leader>c", group = "Code", mode = { "n", "x" } },
-				{ "<leader>f", group = "Find & Project", mode = { "n", "x" } },
 				{ "<leader>g", group = "Git", mode = { "n", "x" } },
+				{ "<leader>s", group = "Search", mode = { "n", "x" } },
 				{ "<leader>u", group = "UI & Toggles" },
 			},
 		},

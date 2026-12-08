@@ -204,9 +204,9 @@ return {
 		"MagicDuck/grug-far.nvim",
 		cmd = "GrugFar",
 		keys = {
-			{ "<leader>fs", function() require("grug-far").open({ transient = true }) end, desc = "Search & replace" },
+			{ "<leader>ss", function() require("grug-far").open({ transient = true }) end, desc = "Search & replace" },
 			{
-				"<leader>fs",
+				"<leader>ss",
 				function() require("grug-far").with_visual_selection({ transient = true }) end,
 				mode = "x",
 				desc = "Search & replace selection",

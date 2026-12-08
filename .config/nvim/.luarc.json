@@ -1,4 +1,5 @@
 {
   "runtime.version": "LuaJIT",
-  "workspace.checkThirdParty": false
+  "workspace.checkThirdParty": false,
+  "diagnostics.globals": ["MiniIcons"]
 }
