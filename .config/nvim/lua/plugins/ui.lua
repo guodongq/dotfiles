@@ -3,14 +3,7 @@
 
 -- NERDTree-style explorer keys (Snacks defaults: o opens externally, u refreshes).
 local explorer_keys = { o = "confirm", u = "explorer_up", C = "explorer_focus", R = "explorer_update" }
-local function terminal()
-	Snacks.terminal(nil, {
-		win = {
-			position = "right",
-			keys = { nav_left = { "<C-h>", "<C-\\><C-n><C-w>h", mode = "t", desc = "Focus left window" } },
-		},
-	})
-end
+local function terminal() Snacks.terminal(nil, { win = { position = "float", border = true } }) end
 
 local function run_code()
 	local ft, file, name = vim.bo.filetype, vim.fn.expand("%"), vim.fn.expand("%:t")

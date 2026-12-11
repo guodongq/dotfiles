@@ -60,4 +60,3 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 - **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`gl` 行诊断、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ct` 跑文件/测试、`<leader>uf` 开关保存自动格式化
 - **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa` 弹窗发自定义 prompt、`<leader>ac` Copilot CLI、`<leader>ap` 预设提示、Picker 内 `<A-a>` 发送到 CLI；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES
 - **语言工具**：语言服务优先使用已安装的程序，缺少的工具由 Mason 安装；用 `:Mason` 查看。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` / `formatters` / `tools`。
-
