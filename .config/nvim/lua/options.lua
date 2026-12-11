@@ -10,6 +10,7 @@ vim.o.cursorline = true
 vim.o.signcolumn = "yes"
 vim.o.breakindent = true
 vim.o.linebreak = true
+vim.o.smoothscroll = true
 vim.o.scrolloff = 10
 vim.o.winborder = "rounded"
 vim.o.laststatus = 3 -- single global statusline
@@ -27,6 +28,7 @@ vim.o.confirm = true
 vim.o.updatetime = 250
 vim.o.timeoutlen = 300
 vim.o.clipboard = "unnamedplus"
+vim.o.jumpoptions = "view"
 
 -- Search: ignore case unless the pattern contains capitals.
 vim.o.ignorecase = true
@@ -40,10 +42,19 @@ vim.o.foldmethod = "expr"
 vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.o.foldlevel = 99
 
--- Diagnostics
+-- Diagnostics & native inline completion
 vim.diagnostic.config({
 	severity_sort = true,
+	signs = {
+		text = {
+			[vim.diagnostic.severity.ERROR] = "",
+			[vim.diagnostic.severity.WARN] = "",
+			[vim.diagnostic.severity.INFO] = "",
+			[vim.diagnostic.severity.HINT] = "󰌵",
+		},
+	},
 	virtual_text = { spacing = 2, source = "if_many", prefix = "●" },
 	float = { source = "if_many" },
 	underline = { severity = { min = vim.diagnostic.severity.WARN } },
 })
+vim.lsp.inline_completion.enable()

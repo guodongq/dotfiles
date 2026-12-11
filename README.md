@@ -55,8 +55,8 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 
 ### Neovim（Leader `<Space>`，停顿可看 `which-key`）
 
-- **文件与窗口**：`<leader><space>` 找文件、`<leader>/` 全局搜、`<leader>ss` 全局替换、`<leader>sR` 恢复上次搜索、`<leader>,` 切 buffer、`<leader>e` 文件树、`<leader>bn`/`<leader>bp`/`<leader>bl`/`<leader>bd`/`<leader>bD` 管理 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口
-- **编辑与工具**：`jk` 退出插入、`<C-l>` 插入模式右移、`s`/`S` Flash 跳转、`gsa`/`gsd`/`gsr` 包裹符号、`[f`/`]f` 与 `[c`/`]c` 函数/类跳转、`<C-/>` 开关终端、`<Esc><Esc>` 离开终端、`<leader>gg` Lazygit、`<leader>gb` 行级 Blame、`<leader>gd` 行内 diff、`<leader>uu` 撤销树
-- **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`gl` 行诊断、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ct` 跑文件/测试、`<leader>uf` 开关保存自动格式化
-- **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa` 弹窗发自定义 prompt、`<leader>ac` Copilot CLI、`<leader>ap` 预设提示、Picker 内 `<A-a>` 发送到 CLI；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES
+- **文件与窗口**：`<leader><space>` 找文件、`<leader>/` 全局搜、`<leader>ss` 全局替换、`<leader>sR` 恢复上次搜索、`<leader>sq`/`<leader>sj` Quickfix/跳转列表、`<leader>,` 切 buffer、`<leader>e` 文件树、`<leader>bn`/`<leader>bp`/`<leader>bl`/`<leader>bd`/`<leader>bD` 管理 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口
+- **编辑与工具**：`jk` 退出插入、`<C-l>` 插入模式右移、`s`/`S` Flash 跳转、`gsa`/`gsd`/`gsr` 包裹符号、`[f`/`]f` 与 `[c`/`]c` 函数/类跳转、`[h`/`]h` 与 `gh`/`gH` Git hunk 跳转/暂存还原、`<C-/>` 开关终端、`<Esc><Esc>` 离开终端、`<leader>gg` Lazygit、`<leader>gb` 行级 Blame、`<leader>gd` 行内 diff、`<leader>gs`/`<leader>gh` Git 状态/文件历史、`<leader>uu` 撤销树
+- **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`gl` 行诊断、`<leader>ci`/`<leader>co` 调用层级、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ct` 跑文件/测试、`<leader>uf`/`<leader>uh`/`<leader>ui` 开关保存格式化/内联提示/行内补全
+- **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa` 弹窗发自定义 prompt、`<leader>ac` Copilot CLI、`<leader>ap` 预设提示、Picker 内 `<A-a>` 发送到 CLI；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES / 行内补全
 - **语言工具**：语言服务优先使用已安装的程序，缺少的工具由 Mason 安装；用 `:Mason` 查看。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` / `formatters` / `tools`。

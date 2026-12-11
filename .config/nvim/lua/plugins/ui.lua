@@ -5,29 +5,67 @@
 local explorer_keys = { o = "confirm", u = "explorer_up", C = "explorer_focus", R = "explorer_update" }
 local function terminal() Snacks.terminal(nil, { win = { position = "float", border = true } }) end
 
+local run_term
+
+local function find_python_bin(bin)
+	local dir = vim.fn.expand("%:p:h")
+	local venv = vim.fs.find({ ".venv", "venv" }, {
+		path = dir,
+		upward = true,
+		stop = vim.uv.os_homedir(),
+		type = "directory",
+	})[1]
+	local exe = venv and vim.fs.joinpath(venv, "bin", bin)
+	if exe and vim.fn.executable(exe) == 1 then
+		return exe
+	end
+	if vim.env.VIRTUAL_ENV then
+		exe = vim.fs.joinpath(vim.env.VIRTUAL_ENV, "bin", bin)
+		if vim.fn.executable(exe) == 1 then
+			return exe
+		end
+	end
+	return bin == "python" and "python3" or bin
+end
+
 local function run_code()
 	local ft, file, name = vim.bo.filetype, vim.fn.expand("%"), vim.fn.expand("%:t")
+	if file == "" then
+		return Snacks.notify.warn("Save buffer before running")
+	end
+	if vim.bo.modified then
+		vim.cmd("silent! update")
+	end
 	local cmd
 	if ft == "go" then
+		local dir = vim.fn.expand("%:.:h")
+		local pkg = (dir == "." or vim.startswith(dir, "/")) and dir or ("./" .. dir)
 		if name:match("_test%.go$") then
-			local dir = vim.fn.expand("%:.:h")
-			local pkg = (dir == "." or vim.startswith(dir, "/")) and dir or ("./" .. dir)
 			cmd = { "go", "test", "-v", pkg }
 		else
-			cmd = { "go", "run", file }
+			cmd = vim.fs.root(vim.fn.expand("%:p"), "go.mod") and { "go", "run", pkg } or { "go", "run", file }
 		end
 	elseif ft == "python" then
-		local venv = vim.fs.find(".venv", { path = vim.fn.expand("%:p:h"), upward = true, type = "directory" })[1]
 		local is_test = name:match("^test_.*%.py$") or name:match("_test%.py$")
-		local bin = is_test and "pytest" or "python"
-		local exe = venv and vim.fs.joinpath(venv, "bin", bin)
-		cmd = { (exe and vim.fn.executable(exe) == 1) and exe or (is_test and "pytest" or "python3"), file }
+		cmd = { find_python_bin(is_test and "pytest" or "python"), file }
 	elseif vim.list_contains({ "javascript", "javascriptreact", "typescript", "typescriptreact" }, ft) then
-		cmd = (name:match("%.test%.") or name:match("%.spec%.")) and { "npm", "test" } or { "node", file }
+		if name:match("%.test%.") or name:match("%.spec%.") then
+			cmd = { "npm", "test", "--", file }
+		elseif ft == "javascriptreact" or ft == "typescriptreact" then
+			cmd = { vim.fn.executable("tsx") == 1 and "tsx" or "node", file }
+		else
+			cmd = { "node", file }
+		end
 	else
 		return Snacks.notify.warn("No runner for " .. (ft ~= "" and ft or "this buffer"))
 	end
-	Snacks.terminal.open(cmd, { interactive = false, auto_close = false, win = { position = "right" } })
+	if vim.fn.executable(cmd[1]) == 0 then
+		return Snacks.notify.warn("Executable not found: " .. cmd[1])
+	end
+	if run_term and run_term:valid() then
+		run_term:close()
+	end
+	run_term = Snacks.terminal.open(cmd, { interactive = false, auto_close = false, win = { position = "right" } })
 end
 
 return {
@@ -92,6 +130,14 @@ return {
 				})
 				:map("<leader>uf")
 			snacks.toggle.inlay_hints():map("<leader>uh")
+			snacks.toggle
+				.new({
+					id = "inline_completion",
+					name = "Inline Completion",
+					get = function() return vim.lsp.inline_completion.is_enabled() end,
+					set = function(state) vim.lsp.inline_completion.enable(state) end,
+				})
+				:map("<leader>ui")
 		end,
 		keys = {
 			-- Top-level entrypoints
@@ -117,6 +163,8 @@ return {
 			{ "<leader>sr", function() Snacks.picker.recent({ filter = { cwd = true } }) end, desc = "Recent files" },
 			{ "<leader>sR", function() Snacks.picker.resume() end, desc = "Resume picker" },
 			{ "<leader>sp", function() Snacks.picker.projects() end, desc = "Switch project" },
+			{ "<leader>sq", function() Snacks.picker.qflist() end, desc = "Quickfix list" },
+			{ "<leader>sj", function() Snacks.picker.jumps() end, desc = "Jump list" },
 
 			-- Code & Git
 			{ "<leader>cs", function() Snacks.picker.lsp_symbols() end, desc = "Document symbols" },
@@ -125,6 +173,8 @@ return {
 			{ "<leader>cD", function() Snacks.picker.diagnostics_buffer() end, desc = "Buffer diagnostics" },
 			{ "<leader>ct", run_code, desc = "Run file or test" },
 			{ "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
+			{ "<leader>gs", function() Snacks.picker.git_status() end, desc = "Git status" },
+			{ "<leader>gh", function() Snacks.picker.git_log_file() end, desc = "Git file history" },
 			{ "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
 		},
 	},

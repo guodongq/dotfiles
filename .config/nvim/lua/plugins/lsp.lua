@@ -37,7 +37,8 @@ end
 -- 1. LSP servers (keyed by nvim-lspconfig name; inlay hints toggle via <leader>uh)
 local servers = {
 	bashls = {},
-	copilot = {}, -- Next edit suggestions, see plugins/ai.lua
+	buf_ls = {}, -- from Homebrew
+	copilot = {}, -- Inline completion & Next edit suggestions, see plugins/ai.lua
 	eslint = { settings = { format = false } },
 	gopls = {
 		settings = {
@@ -69,7 +70,19 @@ local servers = {
 		},
 	},
 	pyright = {
-		settings = { pyright = { disableOrganizeImports = true } },
+		settings = {
+			pyright = { disableOrganizeImports = true },
+			python = {
+				analysis = {
+					-- Leave unused/duplicate lint checks to Ruff so diagnostics don't duplicate.
+					diagnosticSeverityOverrides = {
+						reportUnusedImport = "none",
+						reportUnusedVariable = "none",
+						reportDuplicateImport = "none",
+					},
+				},
+			},
+		},
 		on_init = function(client)
 			local python = python_path(client.root_dir)
 			if python then
@@ -147,6 +160,8 @@ local function on_attach(event)
 	map("references", "grr", function() Snacks.picker.lsp_references() end, "References")
 	map("implementation", "gri", function() Snacks.picker.lsp_implementations() end, "Implementations")
 	map("typeDefinition", "grt", function() Snacks.picker.lsp_type_definitions() end, "Type definition")
+	map("prepareCallHierarchy", "<leader>ci", function() Snacks.picker.lsp_incoming_calls() end, "Incoming calls")
+	map("prepareCallHierarchy", "<leader>co", function() Snacks.picker.lsp_outgoing_calls() end, "Outgoing calls")
 	map("codeAction", "<leader>ca", code_action, "Code action", { "n", "x" })
 	map("rename", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
 
@@ -161,7 +176,6 @@ return {
 	{
 		"neovim/nvim-lspconfig",
 		event = { "BufReadPre", "BufNewFile" },
-		cmd = { "LspInfo", "LspStart", "LspRestart" },
 		dependencies = {
 			"saghen/blink.cmp",
 			{ "b0o/SchemaStore.nvim", lazy = true },

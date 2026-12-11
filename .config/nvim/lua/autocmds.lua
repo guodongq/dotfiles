@@ -4,8 +4,9 @@ local function autocmd(event, opts)
 	vim.api.nvim_create_autocmd(event, opts)
 end
 
--- Enable Neovim 0.12's built-in :Undotree package.
+-- Enable Neovim built-in optional packages (:Undotree and :Cfilter).
 pcall(vim.cmd.packadd, "nvim.undotree")
+pcall(vim.cmd.packadd, "cfilter")
 
 autocmd("TextYankPost", {
 	desc = "Highlight yanked text",
