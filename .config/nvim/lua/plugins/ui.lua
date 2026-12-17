@@ -69,26 +69,24 @@ local function run_code()
 end
 
 return {
-	-- Modern Lua Dracula colorscheme (Treesitter, LSP semantic tokens, Blink, Snacks)
+	-- Modern Lua Tokyo Night colorscheme (native Snacks, Flash, Which-Key, Blink, Mini support)
 	{
-		"Mofiqul/dracula.nvim",
+		"folke/tokyonight.nvim",
 		lazy = false,
 		priority = 1000,
-		config = function()
-			require("dracula").setup({
-				overrides = function(colors)
-					return {
-						MiniStatuslineDevinfo = { bg = colors.selection, fg = colors.fg },
-						MiniStatuslineFilename = { bg = colors.menu, fg = colors.fg },
-						MiniStatuslineFileinfo = { bg = colors.selection, fg = colors.fg },
-						StatusLineDiagError = { bg = colors.menu, fg = colors.red, bold = true },
-						StatusLineDiagWarn = { bg = colors.menu, fg = colors.yellow, bold = true },
-						StatusLineDiagInfo = { bg = colors.menu, fg = colors.cyan },
-						StatusLineDiagHint = { bg = colors.menu, fg = colors.purple },
-					}
-				end,
-			})
-			vim.cmd.colorscheme("dracula")
+		opts = {
+			style = "night",
+			on_highlights = function(hl, colors)
+				hl.WinSeparator = { fg = colors.bg_highlight }
+				hl.StatusLineDiagError = { bg = colors.bg_highlight, fg = colors.error, bold = true }
+				hl.StatusLineDiagWarn = { bg = colors.bg_highlight, fg = colors.warning, bold = true }
+				hl.StatusLineDiagInfo = { bg = colors.bg_highlight, fg = colors.info }
+				hl.StatusLineDiagHint = { bg = colors.bg_highlight, fg = colors.hint }
+			end,
+		},
+		config = function(_, opts)
+			require("tokyonight").setup(opts)
+			vim.cmd.colorscheme("tokyonight-night")
 		end,
 	},
 
