@@ -56,6 +56,24 @@ local function run_code()
 		else
 			cmd = { "node", file }
 		end
+	elseif ft == "c" or ft == "cpp" then
+		if vim.list_contains({ "h", "hh", "hpp", "hxx" }, vim.fn.expand("%:e"):lower()) then
+			return Snacks.notify.warn("Cannot run header file: " .. name)
+		end
+		local cc = ft == "cpp" and "c++" or "cc"
+		if vim.fn.executable(cc) == 0 then
+			return Snacks.notify.warn("Executable not found: " .. cc)
+		end
+		local std = ft == "cpp" and "-std=c++20" or "-std=c17"
+		cmd = {
+			"sh",
+			"-c",
+			'out=$(mktemp "${TMPDIR:-/tmp}/nvim-run.XXXXXX") && trap \'rm -f "$out"\' EXIT && "$1" "$2" -Wall "$3" -o "$out" && "$out"',
+			"_",
+			cc,
+			std,
+			vim.fn.expand("%:p"),
+		}
 	else
 		return Snacks.notify.warn("No runner for " .. (ft ~= "" and ft or "this buffer"))
 	end

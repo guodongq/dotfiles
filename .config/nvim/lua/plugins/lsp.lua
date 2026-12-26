@@ -38,6 +38,16 @@ end
 local servers = {
 	bashls = {},
 	buf_ls = {}, -- from Homebrew
+	clangd = {
+		cmd = {
+			"clangd",
+			"--background-index",
+			"--clang-tidy",
+			"--completion-style=detailed",
+			"--header-insertion=iwyu",
+			"--fallback-style=llvm",
+		},
+	},
 	copilot = {}, -- Inline completion & Next edit suggestions, see plugins/ai.lua
 	eslint = { settings = { format = false } },
 	gopls = {
@@ -165,7 +175,12 @@ local function on_attach(event)
 	map("codeAction", "<leader>ca", code_action, "Code action", { "n", "x" })
 	map("rename", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
 
-	if client.name == "ruff" then
+	if client.name == "clangd" then
+		vim.keymap.set("n", "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", {
+			buffer = event.buf,
+			desc = "LSP: Switch header/source",
+		})
+	elseif client.name == "ruff" then
 		-- Prefer Pyright for hover types and docstrings.
 		client.server_capabilities.hoverProvider = false
 	end
