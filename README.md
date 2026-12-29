@@ -7,13 +7,13 @@ macOS 个人配置（zsh、Git、tmux、Neovim 0.12+），使用 [Dotbot](https:
 先安装 [Homebrew](https://brew.sh/)，然后执行：
 
 ```sh
-brew install dotbot neovim tmux git-lfs ripgrep fd tree-sitter-cli buf lazygit lua-language-server node go
+brew install dotbot neovim tmux git-lfs ripgrep fd tree-sitter-cli buf lua-language-server node go
 git clone https://github.com/guodongq/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles && ./install
 ```
 
 安装会创建软链接，并按需安装 Oh My Zsh 及其插件。已有的同名文件或链接不会被覆盖；如有冲突，先备份再重试。
-首次打开 Neovim 文件时会自动安装插件、语言服务和格式化工具；等待完成后重启 Neovim。
+首次打开 Neovim 时会自动安装插件；缺少的语言服务或格式化工具可通过 Homebrew 或 `:Mason` 安装。
 
 ## 日常维护
 
@@ -55,8 +55,8 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 
 ### Neovim（Leader `<Space>`，停顿可看 `which-key`）
 
-- **文件与窗口**：`<leader><space>` 找文件、`<leader>/` 全局搜、`<leader>ss` 全局替换、`<leader>sR` 恢复上次搜索、`<leader>sq`/`<leader>sj` Quickfix/跳转列表、`<leader>,` 切 buffer、`<leader>e` 文件树、`<leader>bn`/`<leader>bp`/`<leader>bl`/`<leader>bd`/`<leader>bD` 管理 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口
-- **编辑与工具**：`jk` 退出插入、`<C-l>` 插入模式右移、`s`/`S` Flash 跳转、`gsa`/`gsd`/`gsr` 包裹符号、`[f`/`]f` 与 `[c`/`]c` 函数/类跳转、`[h`/`]h` 与 `gh`/`gH` Git hunk 跳转/暂存还原、`<C-/>` 开关终端、`<Esc><Esc>` 离开终端、`<leader>gg` Lazygit、`<leader>gb` 行级 Blame、`<leader>gd` 行内 diff、`<leader>gs`/`<leader>gh` Git 状态/文件历史、`<leader>uu` 撤销树
-- **代码与 LSP**：`gd` 定义、`grr` 引用、`gri` 实现、`K` 文档、`gl` 行诊断、`<leader>ci`/`<leader>co` 调用层级、`<leader>ch` C/C++ 切头/源文件、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ct` 跑文件/测试、`<leader>uf`/`<leader>uh`/`<leader>ui` 开关保存格式化/内联提示/行内补全
-- **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa` 弹窗发自定义 prompt、`<leader>ac` Copilot CLI、`<leader>ap` 预设提示、Picker 内 `<A-a>` 发送到 CLI；补全 `<CR>` 接受，`<Tab>` 跳 snippet / NES / 行内补全
-- **语言工具**：语言服务优先使用已安装的程序，缺少的工具由 Mason 安装；用 `:Mason` 查看。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` / `formatters` / `tools`。
+- **文件与窗口**：`<leader><space>` 找文件（含隐藏文件）、`<leader>/` 全局搜、`<leader>ss` 全局替换、`<leader>sw` 搜光标词/选区、`<leader>sr` 最近文件、`<leader>sR` 恢复上次搜索、`<leader>sp` 切项目、`<leader>sq`/`<leader>sj` Quickfix/跳转列表、`<leader>,` 切 buffer、`<leader>e` 文件树、`[b`/`]b` 切上/下 buffer、`<leader>bd`/`<leader>bo` 关闭当前/其他 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口、`<C-Up/Down/Left/Right>` 调窗大小、`<leader>uz` 最大化当前窗口
+- **编辑与 Markdown**：`jk` 退出插入、`<C-l>` 插入模式右移、`sa`/`sd`/`sr` 包裹符号、`[[`/`]]` 跳上/下一个同词引用、`[e`/`]e` 跳上/下一个 Error、`<C-/>` 开关浮动终端、`<Esc><Esc>` 离开终端、`<leader>uu` 撤销树；Markdown 自动启用行内渲染（标题/代码块/表格/清单）、`gO` 标题大纲、`za` 折叠章节、保存时 Prettier 格式化，`<leader>us` 开关拼写检查
+- **代码与 LSP**：`gd`/`gD`/`gO` 定义/声明/文档符号、`grr`/`gri`/`grt` 引用/实现/类型定义、`K` 文档、`gl` 行诊断、`<leader>cS` 工作区符号、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ch` C/C++ 切头/源文件、`<leader>uf`/`<leader>uh`/`<leader>ui` 开关自动格式化/内联提示/行内补全
+- **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa`（普通/可视）向 Copilot 提问并自动发送提交（直接回车默认解释选中代码或当前位置），`<leader>ac` 开关 Copilot CLI 面板（面板内 `<C-h>` 回代码、`<C-.>` 隐藏、`<C-p>` 预设指令）；补全先选再 `<CR>` 接受（避免误换行），`<Tab>` 跳 snippet / NES / 行内补全
+- **语言工具**：优先使用 `PATH` 中的系统工具，Mason 作为兜底（用 `:Mason` 管理）。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` 和 `formatters`。

@@ -37,9 +37,29 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 	end,
 })
 
+autocmd("VimResized", {
+	desc = "Equalize split sizes when terminal resizes",
+	callback = function()
+		local tab = vim.fn.tabpagenr()
+		vim.cmd("tabdo wincmd =")
+		vim.cmd("tabnext " .. tab)
+	end,
+})
+
+autocmd("BufWritePre", {
+	desc = "Create missing parent directories when saving a file",
+	callback = function(event)
+		if event.match:match("^%w%w+:[\\/][\\/]") then
+			return
+		end
+		local file = vim.uv.fs_realpath(event.match) or event.match
+		vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
+	end,
+})
+
 autocmd("FileType", {
 	desc = "Close helper and list windows with q",
-	pattern = { "checkhealth", "help", "man", "nvim-undotree", "qf" },
+	pattern = { "checkhealth", "help", "lspinfo", "man", "notify", "nvim-undotree", "qf", "startuptime" },
 	callback = function(event)
 		vim.bo[event.buf].buflisted = false
 		vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf, silent = true, desc = "Close window" })

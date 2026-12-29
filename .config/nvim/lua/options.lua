@@ -29,6 +29,7 @@ vim.o.updatetime = 250
 vim.o.timeoutlen = 300
 vim.o.clipboard = "unnamedplus"
 vim.o.jumpoptions = "view"
+vim.o.spelllang = "en_us,cjk"
 
 -- Search: ignore case unless the pattern contains capitals.
 vim.o.ignorecase = true
@@ -40,6 +41,7 @@ vim.o.splitright = true
 vim.o.splitbelow = true
 vim.o.foldmethod = "expr"
 vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.o.foldtext = "" -- keep Treesitter syntax highlighting on folded lines
 vim.o.foldlevel = 99
 
 -- Diagnostics & native inline completion

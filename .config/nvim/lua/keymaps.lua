@@ -4,6 +4,12 @@ local map = vim.keymap.set
 -- General
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+map("n", "]e", function() vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR }) end, {
+	desc = "Next error",
+})
+map("n", "[e", function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR }) end, {
+	desc = "Previous error",
+})
 map("n", "<leader>q", "<cmd>confirm qall<cr>", { desc = "Quit Neovim" })
 map("n", "<leader>uu", "<cmd>Undotree<cr>", { desc = "Undo tree" })
 
@@ -12,16 +18,15 @@ map("i", "jk", "<Esc>")
 map("i", "<C-l>", "<Right>", { desc = "Move right" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
--- Windows and buffers (keep Vim's native H / L for screen top / bottom)
+-- Windows (Neovim natively provides [b / ]b for buffers and [d / ]d for diagnostics)
 map("n", "<C-h>", "<C-w>h", { desc = "Focus left window" })
 map("n", "<C-j>", "<C-w>j", { desc = "Focus lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Focus upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Focus right window" })
-map("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
-map("n", "]b", "<cmd>bnext<cr>", { desc = "Next buffer" })
-map("n", "<leader>bp", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
-map("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Next buffer" })
-map("n", "<leader>bD", "<cmd>bdelete<cr>", { desc = "Close buffer and window" })
+map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })
+map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease window height" })
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
 -- Move by screen lines on wrapped text unless a count is given.
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
