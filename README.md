@@ -56,7 +56,7 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 ### Neovim（Leader `<Space>`，停顿可看 `which-key`）
 
 - **文件与窗口**：`<leader><space>` 找文件（含隐藏文件）、`<leader>/` 全局搜、`<leader>ss` 全局替换、`<leader>sw` 搜光标词/选区、`<leader>sr` 最近文件、`<leader>sR` 恢复上次搜索、`<leader>sp` 切项目、`<leader>sq`/`<leader>sj` Quickfix/跳转列表、`<leader>,` 切 buffer、`<leader>e` 文件树、`[b`/`]b` 切上/下 buffer、`<leader>bd`/`<leader>bo` 关闭当前/其他 buffer、`<leader>q` 退出、`<C-h/j/k/l>` 切窗口、`<C-Up/Down/Left/Right>` 调窗大小、`<leader>uz` 最大化当前窗口
-- **编辑与 Markdown**：`jk` 退出插入、`<C-l>` 插入模式右移、`sa`/`sd`/`sr` 包裹符号、`[[`/`]]` 跳上/下一个同词引用、`[e`/`]e` 跳上/下一个 Error、`<C-/>` 开关浮动终端、`<Esc><Esc>` 离开终端、`<leader>uu` 撤销树；Markdown 自动启用行内渲染（标题/代码块/表格/清单）、`gO` 标题大纲、`za` 折叠章节、保存时 Prettier 格式化，`<leader>us` 开关拼写检查
+- **编辑与 Markdown**：`jk` 退出插入、`<C-l>` 插入模式右移、`sa`/`sd`/`sr` 包裹符号、`[[`/`]]` 跳上/下一个同词引用、`[e`/`]e` 跳上/下一个 Error、`<C-/>` 开关浮动终端、`<Esc><Esc>` 离开终端、`<leader>uu` 撤销树；Markdown 默认显示原始语法（`<leader>um` 开关行内渲染、`<leader>cp` 浏览器实时预览含 Mermaid）、`gO` 标题大纲、`za` 折叠章节、保存时 Prettier 格式化，`<leader>us` 开关拼写检查
 - **代码与 LSP**：`gd`/`gD`/`gO` 定义/声明/文档符号、`grr`/`gri`/`grt` 引用/实现/类型定义、`K` 文档、`gl` 行诊断、`<leader>cS` 工作区符号、`<leader>cd`/`<leader>cD` 全部/当前诊断、`<leader>ca` Code Action、`<leader>cr` 重命名、`<leader>cf` 格式化、`<leader>ch` C/C++ 切头/源文件、`<leader>uf`/`<leader>uh`/`<leader>ui` 开关自动格式化/内联提示/行内补全
 - **AI 与补全**：首次运行 `:LspCopilotSignIn` 登录 Copilot；`<leader>aa`（普通/可视）向 Copilot 提问并自动发送提交（直接回车默认解释选中代码或当前位置），`<leader>ac` 开关 Copilot CLI 面板（面板内 `<C-h>` 回代码、`<C-.>` 隐藏、`<C-p>` 预设指令）；补全先选再 `<CR>` 接受（避免误换行），`<Tab>` 跳 snippet / NES / 行内补全
 - **语言工具**：优先使用 `PATH` 中的系统工具，Mason 作为兜底（用 `:Mason` 管理）。扩展语言时修改 `.config/nvim/lua/plugins/lsp.lua` 中的 `servers` 和 `formatters`。

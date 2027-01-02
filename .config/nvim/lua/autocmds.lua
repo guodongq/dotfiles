@@ -10,7 +10,7 @@ pcall(vim.cmd.packadd, "cfilter")
 
 autocmd("TextYankPost", {
 	desc = "Highlight yanked text",
-	callback = function() vim.hl.on_yank() end,
+	callback = function() (vim.hl.hl_op or vim.hl.on_yank)() end,
 })
 
 autocmd("BufReadPost", {

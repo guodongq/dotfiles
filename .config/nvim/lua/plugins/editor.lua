@@ -48,12 +48,39 @@ return {
 		end,
 	},
 
-	-- Inline Markdown rendering (headings, code blocks, tables, checkboxes)
+	-- Inline Markdown rendering (off by default to preserve raw syntax; toggle via <leader>um)
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
 		ft = "markdown",
 		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.nvim" },
-		opts = {},
+		opts = { enabled = false },
+		config = function(_, opts)
+			local rm = require("render-markdown")
+			rm.setup(opts)
+			Snacks.toggle
+				.new({
+					id = "render_markdown",
+					name = "Markdown Rendering",
+					get = function() return rm.get() end,
+					set = function(state) rm.set(state) end,
+				})
+				:map("<leader>um")
+		end,
+	},
+
+	-- Browser Markdown preview (renders Mermaid, KaTeX, GFM with synced scroll; toggle via <leader>cp)
+	{
+		"iamcco/markdown-preview.nvim",
+		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+		ft = { "markdown" },
+		build = function(plugin)
+			vim.opt.rtp:prepend(plugin.dir)
+			vim.fn["mkdp#util#install_sync"](true)
+		end,
+		init = function() vim.g.mkdp_filetypes = { "markdown" } end,
+		keys = {
+			{ "<leader>cp", "<cmd>MarkdownPreviewToggle<cr>", ft = "markdown", desc = "Markdown preview" },
+		},
 	},
 
 	-- Project-wide search and replace

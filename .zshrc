@@ -26,3 +26,7 @@ alias k=kubectl
 if [[ -r "${ZDOTDIR:-$HOME}/.zshrc.local" ]]; then
   source "${ZDOTDIR:-$HOME}/.zshrc.local"
 fi
+
+if [[ -r "${HOME}/.local/share/nvim/mason/bin" ]]; then
+    export PATH="${HOME}/.local/share/nvim/mason/bin:${PATH}"
+fi
